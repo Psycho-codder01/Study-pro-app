@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Study Pro - Ultimate</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg: #0b1120; --card: rgba(30, 41, 59, 0.85); --primary: #3b82f6;
+            --primary-grad: linear-gradient(135deg, #4f46e5, #3b82f6); --text: #f8fafc;
+            --muted: #94a3b8; --border: rgba(255, 255, 255, 0.1); --green: #10b981;
+            --red: #ef4444; --yellow: #f59e0b; --input-bg: rgba(0,0,0,0.2);
+        }
+        [data-theme="light"] {
+            --bg: #f1f5f9; --card: rgba(255, 255, 255, 0.9); --text: #0f172a;
+            --muted: #64748b; --border: rgba(0, 0, 0, 0.1); --input-bg: #ffffff;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background-color: var(--bg); color: var(--text); overflow-x: hidden; padding-bottom: 80px; transition: background 0.3s, color 0.3s; }
+        
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes scaleIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+        .profile-pic-glow { width: 90px; height: 90px; border-radius: 50%; object-fit: cover; border: 2px solid var(--primary); box-shadow: 0 0 20px rgba(59, 130, 246, 0.7); margin-bottom: 10px; display: none; animation: pulseGlow 2s infinite alternate; }
+        @keyframes pulseGlow { from { box-shadow: 0 0 10px rgba(59, 130, 246, 0.5); } to { box-shadow: 0 0 25px rgba(59, 130, 246, 0.9); } }
+
+        #splash { position: fixed; inset: 0; background: var(--bg); display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 9999; transition: 0.5s; }
+        #splash h1 { font-size: 28px; color: var(--primary); animation: scaleIn 1s infinite alternate; }
+        
+        #lock-screen { position: fixed; inset: 0; background: var(--bg); display: none; flex-direction: column; justify-content: center; align-items: center; z-index: 9998; animation: fadeIn 0.5s; }
+        .pin-dots { display: flex; justify-content: center; gap: 15px; margin: 25px 0; }
+        .dot { width: 15px; height: 15px; border-radius: 50%; background: var(--border); transition: 0.3s; }
+        .dot.active { background: var(--primary); transform: scale(1.2); box-shadow: 0 0 10px var(--primary); }
+        
+        .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+        .keypad button { 
+            background: var(--card); border: 1px solid var(--border); color: var(--text); 
+            font-size: 22px; font-weight: 500; border-radius: 50%; width: 70px; height: 70px; 
+            margin: auto; transition: 0.1s; cursor: pointer; display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+        .keypad button:active { transform: scale(0.9); background: var(--primary); color: white; }
+        .keypad .material-icons-round { font-size: 24px; }
+        
+        #app { display: none; animation: fadeIn 0.5s; }
+        header { display: flex; justify-content: space-between; align-items: center; padding: 15px 20px; background: var(--card); position: sticky; top: 0; z-index: 100; backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); }
+        .logo h1 { font-size: 20px; } .logo h1 span { color: var(--primary); }
+        
+        .bottom-nav { position: fixed; bottom: 0; width: 100%; background: var(--card); display: flex; justify-content: space-around; padding: 10px 0; border-top: 1px solid var(--border); z-index: 100; backdrop-filter: blur(10px); }
+        .nav-item { background: none; border: none; color: var(--muted); display: flex; flex-direction: column; align-items: center; font-size: 10px; gap: 4px; transition: 0.3s; cursor: pointer; }
+        .nav-item.active { color: var(--primary); transform: translateY(-3px); }
+        .nav-item span.material-icons-round { font-size: 22px; }
+        
+        .view { display: none; padding: 20px; animation: slideUp 0.4s ease; }
+        .view.active { display: block; }
+        .card { background: var(--card); border: 1px solid var(--border); border-radius: 15px; padding: 15px; margin-bottom: 15px; backdrop-filter: blur(10px); }
+        .btn { background: var(--primary-grad); color: white; border: none; padding: 10px 16px; border-radius: 10px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 5px; transition: 0.3s; cursor: pointer; width: 100%;}
+        .btn:active { transform: scale(0.95); opacity: 0.9; }
+        .btn-sm { background: var(--primary-grad); color: white; border: none; padding: 6px 10px; border-radius: 6px; font-size: 11px; transition: 0.2s; cursor: pointer; }
+        
+        .hero { background: var(--primary-grad); color: white; padding: 20px; border-radius: 20px; margin-bottom: 15px; box-shadow: 0 10px 20px rgba(59, 130, 246, 0.2); display: flex; align-items: center; gap: 15px; }
+        .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 15px; }
+        .stat-box { background: var(--card); padding: 15px; border-radius: 15px; text-align: center; border: 1px solid var(--border); }
+        .stat-box h3 { color: var(--primary); font-size: 20px; }
+        
+        input, select, textarea { width: 100%; background: var(--input-bg); border: 1px solid var(--border); padding: 12px; border-radius: 10px; color: var(--text); margin-bottom: 10px; outline: none; font-family: inherit; }
+        input:focus, select:focus { border-color: var(--primary); }
+        
+        .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.8); display: none; justify-content: center; align-items: center; z-index: 1000; backdrop-filter: blur(5px); animation: fadeIn 0.3s; }
+        .modal.active { display: flex; }
+        .modal-content { background: var(--card); color: var(--text); width: 90%; max-width: 400px; padding: 20px; border-radius: 20px; border: 1px solid var(--border); animation: scaleIn 0.3s; max-height: 90vh; overflow-y: auto; }
+
+        /* Advanced PDF Reader CSS */
+        #pdf-reader-modal .modal-content { background: #fff; color: #000; height: 90vh; display: flex; flex-direction: column; max-width: 100%; border-radius: 15px 15px 0 0; margin-top: 10vh; padding: 0; }
+        .pdf-toolbar { display: flex; flex-direction: column; padding: 10px; background: #f1f5f9; border-bottom: 1px solid #cbd5e1; gap: 10px; }
+        .toolbar-row { display: flex; justify-content: space-between; align-items: center; width: 100%; gap: 10px; }
+        .color-picker { display: flex; gap: 8px; align-items: center; }
+        .color-dot { width: 20px; height: 20px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; transition: 0.2s; }
+        .color-dot.selected { border-color: #000; transform: scale(1.2); }
+        .bg-yellow { background-color: #fef08a; color: #000; } .bg-green { background-color: #bbf7d0; color: #000; }
+        .bg-blue { background-color: #bfdbfe; color: #000; } .bg-pink { background-color: #fbcfe8; color: #000; }
+        .pdf-text-area { flex: 1; padding: 20px; overflow-y: auto; font-family: serif; font-size: 16px; line-height: 1.6; }
+        .highlight-span { cursor: pointer; border-radius: 3px; transition: 0.2s; }
+        .highlight-span:active { opacity: 0.5; }
+        
+        .progress-bar { width: 100%; height: 8px; background: var(--border); border-radius: 4px; margin-top: 5px; overflow: hidden; }
+        .progress-fill { height: 100%; width: 0%; transition: width 0.5s; }
+        .hidden { display: none !important; }
+
+        /* To-Do List Styling */
+        .todo-list { list-style-type: none; padding-left: 0; }
+        .todo-item { display: flex; align-items: center; justify-content: space-between; background: var(--input-bg); padding: 10px 15px; border-radius: 8px; margin-bottom: 8px; border-left: 3px solid var(--primary); transition: 0.3s; position: relative; }
+        .todo-item::before { content: '•'; position: absolute; left: 8px; color: var(--primary); font-size: 20px; top: 50%; transform: translateY(-50%); }
+        .todo-item.completed { border-left-color: var(--green); opacity: 0.7; }
+        .todo-item.completed .todo-text { text-decoration: line-through; color: var(--muted); }
+        .todo-left { display: flex; align-items: center; gap: 10px; flex: 1; padding-left: 10px;}
+        .todo-text { font-size: 14px; }
+        
+        /* Manage Task Item */
+        .manage-task-item { display: flex; justify-content: space-between; align-items: center; background: var(--input-bg); padding: 8px 12px; border-radius: 8px; margin-bottom: 8px; font-size: 13px; border: 1px solid var(--border); }
+        .manage-task-actions { display: flex; gap: 5px; }
+        .btn-edit { background: var(--yellow); color: black; border: none; padding: 4px 8px; border-radius: 4px; font-size: 11px; cursor: pointer; }
+        .btn-del { background: var(--red); color: white; border: none; padding: 4px 8px; border-radius: 4px; font-size: 11px; cursor: pointer; }
+
+        /* Booster Grid */
+        .booster-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 15px; }
+        .booster-item { background: var(--input-bg); padding: 10px; border-radius: 8px; text-align: center; font-size: 14px; border: 1px solid var(--border); font-weight: 600; color: var(--primary); }
+        
+        /* History Item */
+        .history-group { margin-bottom: 15px; border-left: 3px solid var(--primary); padding-left: 10px; }
+        .history-date { font-size: 14px; font-weight: bold; color: var(--primary); margin-bottom: 5px; }
+        .history-task { font-size: 13px; margin-bottom: 3px; color: var(--text); display: flex; align-items: center; gap: 5px;}
+        .history-task.done { text-decoration: line-through; color: var(--muted); }
+
+        /* MCQ Options Styling */
+        .mcq-option { background: var(--input-bg); border: 1px solid var(--border); padding: 12px; border-radius: 8px; margin-bottom: 10px; text-align: center; font-weight: bold; font-size: 16px; cursor: pointer; transition: 0.2s; }
+        .mcq-option:active { transform: scale(0.98); }
+        .mcq-option.correct { background: var(--green); color: white; border-color: var(--green); }
+        .mcq-option.wrong { background: var(--red); color: white; border-color: var(--red); }
+
+        /* Toggle Buttons for Exam Type */
+        .toggle-container { display: flex; background: var(--input-bg); border-radius: 10px; padding: 5px; margin-bottom: 15px; border: 1px solid var(--border); }
+        .toggle-btn { flex: 1; text-align: center; padding: 10px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px; color: var(--muted); transition: 0.3s; }
+        .toggle-btn.active { background: var(--primary-grad); color: white; box-shadow: 0 4px 10px rgba(59, 130, 246, 0.3); }
+
+        /* =========================================
+           NAYA FLASHCARD UI (Isolated Classes)
+           ========================================= */
+        .fc-card-wrapper {
+            width: 92vw;
+            max-width: 380px; 
+            height: 220px;
+            position: relative;
+            perspective: 1000px;
+            margin: 20px auto;
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.3s ease;
+            will-change: transform, opacity;
+            touch-action: none;
+        }
+
+        .fc-swipe-right { transform: translate3d(120vw, 0, 0) rotate(25deg) !important; opacity: 0 !important; }
+        .fc-swipe-left { transform: translate3d(-120vw, 0, 0) rotate(-25deg) !important; opacity: 0 !important; }
+
+        .fc-card {
+            width: 100%; height: 100%; border-radius: 20px; padding: 15px;
+            display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center;
+            background: linear-gradient(145deg, #111827, #1e3a8a, #0f172a);
+            border: 1.5px solid #3b82f6;
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.3), inset 0 0 15px rgba(59, 130, 246, 0.1);
+            animation: glowPulse 3s infinite alternate; cursor: grab;
+        }
+        .fc-card:active { cursor: grabbing; }
+
+        .fc-tag { background: rgba(255,255,255,0.1); padding: 3px 12px; border-radius: 20px; font-size: 10px; letter-spacing: 1px; color: #93c5fd; border: 1px solid rgba(147, 197, 253, 0.3); }
+        
+        .fc-text {
+            font-size: 16px; font-weight: 600; line-height: 1.3;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            padding: 0 10px; flex-grow: 1; display: flex; align-items: center; justify-content: center;
+        }
+
+        .fc-bottom-controls {
+            display: flex; justify-content: center; align-items: center; gap: 15px;
+            background: rgba(0,0,0,0.3); padding: 6px 15px; border-radius: 25px;
+            border: 1px solid rgba(255,255,255,0.05); width: fit-content;
+        }
+
+        .fc-counter { display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 13px; font-weight: 700; width: 45px; height: 30px; border-radius: 10px; background: rgba(255,255,255,0.05); }
+        .fc-counter.fc-wrong { color: #ff4757; }
+        .fc-counter.fc-correct { color: #2ed573; }
+
+        .fc-reveal-btn { background: #3b82f6; color: white; border: none; padding: 7px 18px; border-radius: 15px; font-size: 12px; font-weight: 600; cursor: pointer; transition: 0.2s; box-shadow: 0 4px 10px rgba(59, 130, 246, 0.4); }
+        .fc-reveal-btn:active { transform: scale(0.95); }
+
+        .fc-hint { position: relative; margin-top: 10px; font-size: 11px; color: #64748b; text-align: center; width: 100%; }
+        
+        @keyframes glowPulse {
+            from { box-shadow: 0 0 15px rgba(59, 130, 246, 0.2), inset 0 0 10px rgba(59, 130, 246, 0.1); }
+            to { box-shadow: 0 0 35px rgba(59, 130, 246, 0.6), inset 0 0 20px rgba(59, 130, 246, 0.3); }
+        }
+
+    </style>
+</head>
+<body data-theme="dark">
+
+    <audio id="pop-sound" src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg" preload="auto"></audio>
+    <audio id="alarm-sound" loop preload="auto"></audio>
+
+    <!-- SPLASH -->
+    <div id="splash">
+        <span class="material-icons-round" style="font-size: 60px; color: var(--primary);">school</span>
+        <h1>Study Pro</h1>
+    </div>
+
+    <!-- LOCK SCREEN -->
+    <div id="lock-screen">
+        <img id="lock-profile-img" class="profile-pic-glow" src="" alt="Profile">
+        <span id="lock-default-icon" class="material-icons-round" style="font-size: 50px; margin-bottom: 10px; color: var(--primary);">lock</span>
+        <h2>Rohit Sharma</h2>
+        <p style="font-size: 12px; color: var(--muted); margin-top: 5px;">Enter PIN to unlock</p>
+        
+        <div class="pin-dots">
+            <div class="dot" id="d1"></div><div class="dot" id="d2"></div><div class="dot" id="d3"></div>
+            <div class="dot" id="d4"></div><div class="dot" id="d5"></div>
+        </div>
+        
+        <div class="keypad">
+            <button onclick="enterPin('1')">1</button><button onclick="enterPin('2')">2</button><button onclick="enterPin('3')">3</button>
+            <button onclick="enterPin('4')">4</button><button onclick="enterPin('5')">5</button><button onclick="enterPin('6')">6</button>
+            <button onclick="enterPin('7')">7</button><button onclick="enterPin('8')">8</button><button onclick="enterPin('9')">9</button>
+            <button onclick="enterPin('DEL')" style="color:var(--yellow);"><span class="material-icons-round">backspace</span></button>
+            <button onclick="enterPin('0')">0</button>
+            <button onclick="enterPin('C')" style="color:var(--red); font-size: 18px;">CLR</button>
+        </div>
+    </div>
+
+    <!-- TO-DO PROMPT MODAL -->
+    <div id="todo-modal" class="modal">
+        <div class="modal-content">
+            <div style="text-align: center; margin-bottom: 15px;">
+                <span class="material-icons-round" style="font-size: 50px; color: var(--primary);">checklist</span>
+                <h2 style="margin: 5px 0;">Today's To-Do List 📝</h2>
+                <p style="font-size: 12px; color: var(--muted);">Aaj ke saare tasks yahan add karein</p>
+            </div>
+            
+            <div id="prompt-todo-list" style="max-height: 200px; overflow-y: auto; margin-bottom: 15px;"></div>
+
+            <form onsubmit="handlePromptAddTodo(event)" style="display: flex; gap: 8px;">
+                <input type="text" id="prompt-todo-input" placeholder="Task likhein..." style="margin-bottom: 0; padding: 8px 12px;">
+                <button type="submit" class="btn" style="padding: 8px 12px; width: auto;">Add</button>
+            </form>
+
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button class="btn-sm" style="flex:1; background: var(--border); color: var(--text); padding: 10px;" onclick="skipTodoPrompt()">Skip for Today</button>
+                <button class="btn" style="flex:1; padding: 10px;" onclick="savePromptTodos()">Save & Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CUSTOM DELETE CONFIRMATION MODAL -->
+    <div id="confirm-modal" class="modal">
+        <div class="modal-content" style="text-align: center;">
+            <span class="material-icons-round" style="font-size: 50px; color: var(--red);">warning</span>
+            <h3 id="confirm-title" style="margin: 10px 0;">Are you sure?</h3>
+            <p id="confirm-message" style="font-size: 13px; color: var(--muted); margin-bottom: 20px;"></p>
+            <div style="display: flex; gap: 10px;">
+                <button class="btn" style="flex:1; background: var(--border); color: var(--text);" onclick="closeConfirmModal()">Cancel</button>
+                <button class="btn" style="flex:1; background: var(--red);" id="confirm-yes-btn">Yes, Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN APP -->
+    <div id="app">
+        <header>
+            <div class="logo"><h1>Study <span>Pro</span></h1></div>
+            <div style="display:flex; align-items:center; gap:12px;">
+                <div style="font-size: 11px; color: var(--muted); text-align:right;">Study Time<br><span id="total-study-time" style="color:var(--green); font-weight:bold; font-size:14px;">0m</span></div>
+            </div>
+        </header>
+
+        <main>
+            <!-- DASHBOARD -->
+            <section id="view-dashboard" class="view active">
+                
+                <div class="card" id="exam-countdown-card" style="display: none;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <p style="font-size: 12px; color: var(--muted);">Target Exam</p>
+                            <h3 style="font-size: 16px;" id="exam-title-display">Exam Name</h3>
+                            <p style="font-size: 11px; margin-top: 5px;" id="exam-msg-display"></p>
+                        </div>
+                        <div style="text-align: right;">
+                            <h2 style="font-size: 28px; font-weight: 800;" id="exam-days-display">0</h2>
+                            <p style="font-size: 10px; color: var(--muted);">Days Left</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="hero">
+                    <img id="home-profile-img" class="profile-pic-glow" style="width: 60px; height: 60px; margin-bottom:0; border-color: white;" src="">
+                    <div>
+                        <h2 style="font-size: 18px;">Welcome, Rohit! 👋</h2>
+                        <p style="font-size: 12px;">🔥 Streak: <span id="streak-count">0</span> Days</p>
+                    </div>
+                </div>
+
+                <div class="card" style="background: linear-gradient(135deg, #4f46e5, #3b82f6); color: white; border: none;" onclick="openBooster()">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <h3 style="font-size: 18px;">Calculation Booster 🚀</h3>
+                            <p style="font-size: 12px; opacity: 0.9;">Squares, Cubes, Tables & MCQ Practice</p>
+                        </div>
+                        <span class="material-icons-round" style="font-size: 30px; opacity: 0.8;">arrow_forward_ios</span>
+                    </div>
+                </div>
+
+                <div class="stats">
+                    <div class="stat-box"><h3 id="stat-sub">0%</h3><p>Syllabus</p></div>
+                    <div class="stat-box"><h3 id="stat-pdf">0</h3><p>PDFs</p></div>
+                    <div class="stat-box"><h3 id="stat-note">0</h3><p>Notes</p></div>
+                </div>
+
+                <!-- TO-DO LIST CARD (Home - View Only) -->
+                <div class="card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                        <h3 style="font-size: 16px;">Today's To-Do</h3>
+                        <span style="font-size: 12px; color: var(--primary); font-weight: bold;" id="todo-progress-text">0/0</span>
+                    </div>
+                    <div class="progress-bar" style="margin-bottom: 15px;"><div class="progress-fill" id="todo-fill" style="background: var(--green);"></div></div>
+                    <ul id="todo-list-container" class="todo-list"></ul>
+                    <p style="font-size: 11px; color: var(--muted); text-align: center; margin-top: 15px; cursor: pointer;" onclick="switchView('tools', document.querySelector('.nav-item:last-child'))">
+                        Edit / Add task ke liye <b>Settings</b> me jayein
+                    </p>
+                </div>
+
+                <div class="card" style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <h3 style="font-size: 16px;">Study Stopwatch</h3>
+                        <p style="font-size: 12px; color: var(--muted);">Track your reading time</p>
+                    </div>
+                    <div style="text-align: right;">
+                        <div id="current-timer" style="font-size: 24px; font-weight: bold; color: var(--primary);">00:00:00</div>
+                        <button class="btn-sm" style="margin-top: 5px;" onclick="toggleStudyTimer()" id="btn-study-timer">Start</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- LIBRARY -->
+            <section id="view-library" class="view">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 15px;">
+                    <h2>Syllabus & Library</h2>
+                    <button class="btn" style="width:auto;" onclick="openModal('subject')">+ Subject</button>
+                </div>
+                <div id="library-list"></div>
+            </section>
+
+            <!-- FLASHCARDS -->
+            <section id="view-flashcards" class="view">
+                <h2>Flashcard Revision</h2>
+                
+                <!-- Create Flashcard Section -->
+                <div class="card" style="margin-top: 15px;">
+                    <h3 style="margin-bottom: 10px; font-size: 16px;">Create Flashcard</h3>
+                    <select id="fc-subject-select" onchange="updateFcChapters()"><option value="">Select Subject</option></select>
+                    <select id="fc-chapter-select"><option value="">Select Chapter</option></select>
+                    <input type="text" id="fc-front" placeholder="Question / Front Text">
+                    <textarea id="fc-back" placeholder="Answer / Back Text" rows="2"></textarea>
+                    <button class="btn" onclick="saveFlashcard()">Save Flashcard</button>
+                </div>
+
+                <!-- Study Flashcards Section -->
+                <div id="fc-selection-area" class="card" style="margin-top: 15px;">
+                    <h3 style="margin-bottom: 10px; font-size: 16px;">Start Revision</h3>
+                    <select id="study-subject-select" onchange="updateStudyChapters()"><option value="">Select Subject</option></select>
+                    <select id="study-chapter-select"><option value="">Select Chapter</option></select>
+                    <button class="btn" style="margin-top: 5px; background: var(--green);" onclick="startFcRevision()">Start Swiping Cards</button>
+                    <p style="font-size:12px; color:var(--muted); text-align:center; margin-top:10px;">Tap to see answer, Swipe Left/Right to count.</p>
+                </div>
+
+                <!-- NEW PREMIUM FLASHCARD PLAY AREA -->
+                <div id="fc-play-area" style="display: none; margin-top: 20px;">
+                    <div class="fc-card-wrapper" id="fcCardWrapper">
+                        <div class="fc-card" id="fcCard">
+                            <div class="fc-tag" id="fcCardTag">SUBJECT</div>
+                            <div class="fc-text" id="fcCardText">Question</div>
+                            <div class="fc-bottom-controls">
+                                <div class="fc-counter fc-wrong">✕ <span id="fcWrongCount">0</span></div>
+                                <button class="fc-reveal-btn" id="fcRevealBtn" onclick="toggleFcAnswer(event)">Tap to See</button>
+                                <div class="fc-counter fc-correct">✓ <span id="fcCorrectCount">0</span></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="fc-hint">← Swipe Left (Wrong) | Swipe Right (Correct) →</div>
+                    <button class="btn btn-sm" style="margin-top: 15px; width:100%; background:var(--red); padding: 10px;" onclick="stopFcRevision()">Stop Revision</button>
+                </div>
+
+            </section>
+
+            <!-- NOTES -->
+            <section id="view-notes" class="view">
+                <h2>My Notes</h2>
+                <div class="card" style="margin-top: 15px;">
+                    <input type="text" id="note-title" placeholder="Note Title">
+                    <textarea id="note-content" placeholder="Write notes here..." rows="4"></textarea>
+                    <button class="btn" onclick="saveNote()">Save Note</button>
+                </div>
+                <div id="notes-list" style="margin-top: 15px;"></div>
+            </section>
+
+            <!-- ANALYTICS -->
+            <section id="view-analytics" class="view">
+                <h2>Mock Analytics</h2>
+                <div class="card" style="margin-top: 15px;">
+                    <h3 style="margin-bottom: 10px;">Add New Mock</h3>
+                    <input type="number" id="mock-number" placeholder="Mock Number (e.g. 1)">
+                    <input type="text" id="exam-name" placeholder="Exam Name (e.g. SSC CGL)">
+                    
+                    <div class="toggle-container">
+                        <div class="toggle-btn active" id="btn-full" onclick="setMockType('Full')">Full Mock</div>
+                        <div class="toggle-btn" id="btn-sectional" onclick="setMockType('Sectional')">Sectional</div>
+                    </div>
+                    <input type="hidden" id="mock-type" value="Full">
+
+                    <input type="text" id="mock-source" placeholder="Mock Source (e.g. Testbook)">
+                    <input type="date" id="mock-date">
+                    
+                    <div id="full-mock-fields">
+                        <p style="font-size: 12px; color: var(--muted); margin: 10px 0 5px;">Subject-wise Marks:</p>
+                        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+                            <input type="number" id="math-marks" placeholder="Math Obtained">
+                            <input type="number" id="math-total" placeholder="Math Total">
+                            <input type="number" id="gk-marks" placeholder="GK Obtained">
+                            <input type="number" id="gk-total" placeholder="GK Total">
+                            <input type="number" id="gs-marks" placeholder="GS Obtained">
+                            <input type="number" id="gs-total" placeholder="GS Total">
+                            <input type="number" id="reasoning-marks" placeholder="Reasoning Obtained">
+                            <input type="number" id="reasoning-total" placeholder="Reasoning Total">
+                        </div>
+                    </div>
+
+                    <div id="sectional-mock-fields" class="hidden">
+                        <input type="text" id="sectional-subject" placeholder="Subject (e.g. Math)">
+                    </div>
+
+                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-top:10px;">
+                        <input type="number" id="overall-obtained" placeholder="Total Obtained">
+                        <input type="number" id="overall-total" placeholder="Total Max Marks">
+                    </div>
+                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-top:10px;">
+                        <input type="number" id="mock-percentile" placeholder="Percentile (e.g. 98.5)">
+                        <input type="number" id="mock-rank" placeholder="Rank (e.g. 150)">
+                    </div>
+                    <input type="number" id="mock-accuracy" placeholder="Accuracy % (e.g. 85)" style="margin-top:10px;">
+                    
+                    <button class="btn" style="margin-top: 10px;" onclick="saveAdvancedMock()">Calculate & Save</button>
+                </div>
+                <div id="analytics-list"></div>
+            </section>
+
+            <!-- TOOLS & SETTINGS -->
+            <section id="view-tools" class="view">
+                <h2>Settings</h2>
+
+                <div class="card" style="margin-top: 15px; border: 1px solid var(--primary);">
+                    <h3 style="margin-bottom: 10px; color: var(--primary);">Alarm & Custom Sounds ⏰</h3>
+                    <p style="font-size: 12px; color: var(--muted); margin-bottom: 10px;">Set a study alarm with your own ringtone.</p>
+                    <input type="time" id="alarm-time" style="color: white; background: rgba(0,0,0,0.5);">
+                    
+                    <label class="custom-file-upload" style="background: rgba(255,255,255,0.1); padding: 8px; font-size: 12px; margin-top: 10px; display: block; text-align:center; border-radius: 10px; cursor:pointer;">
+                        <input type="file" accept="audio/*" id="alarm-file-input" onchange="uploadAlarmSound(event)"> 
+                        🎵 Upload Custom Ringtone
+                    </label>
+                    <div style="display: flex; gap: 10px; margin-top: 10px;">
+                        <button class="btn" style="flex: 1;" onclick="setAlarm()">Set Alarm</button>
+                        <button class="btn" style="flex: 1;" onclick="stopAlarm()">Stop</button>
+                    </div>
+                    <p id="alarm-status" style="font-size: 12px; color: var(--green); margin-top: 10px; text-align: center;"></p>
+                </div>
+
+                <div class="card">
+                    <h3 style="margin-bottom: 10px;">Manage Today's Tasks</h3>
+                    <form onsubmit="handleAddTodo(event, true)" style="display: flex; gap: 8px; margin-bottom: 10px;">
+                        <input type="text" id="settings-todo-input" placeholder="Naya task likhein..." style="margin-bottom: 0; padding: 8px 12px;">
+                        <button type="submit" class="btn" style="padding: 8px 12px; width: auto;">Add</button>
+                    </form>
+                    
+                    <div id="settings-todo-list" style="margin-bottom: 15px;"></div>
+                    
+                    <button class="btn-sm" style="width: 100%; padding: 10px;" onclick="openHistory()">View To-Do History</button>
+                </div>
+
+                <div class="card" style="text-align: center;">
+                    <h3 style="margin-bottom: 10px;">Profile Customization</h3>
+                    <img id="settings-profile-img" class="profile-pic-glow" style="margin: 10px auto; display: block;" src="">
+                    <label style="display: inline-block; padding: 10px 20px; background: var(--primary-grad); color: white; border-radius: 10px; cursor: pointer; font-weight: 600; text-align: center; width: 100%;">
+                        <input type="file" accept="image/*" onchange="uploadProfilePic(event)" style="display:none;"> Upload Photo
+                    </label>
+                </div>
+
+                <div class="card">
+                    <h3 style="margin-bottom: 10px;">Security Settings 🔒</h3>
+                    <input type="password" id="current-pin-input" placeholder="Current 5-digit PIN" maxlength="5">
+                    <input type="password" id="new-pin-input" placeholder="New 5-digit PIN" maxlength="5">
+                    <button class="btn" style="width: 100%; margin-top: 5px;" onclick="changePin()">Change PIN</button>
+                </div>
+
+                <div class="card">
+                    <h3 style="margin-bottom: 10px;">Exam Details</h3>
+                    <input type="text" id="settings-exam-name" placeholder="Exam Name (e.g. SSC CGL)">
+                    <p style="font-size: 12px; color: var(--muted); margin-bottom: 5px;">Exam Date:</p>
+                    <input type="date" id="settings-exam-date">
+                    <button class="btn" style="width: 100%; margin-top: 5px;" onclick="saveExamDetails()">Save Exam Details</button>
+                </div>
+
+                <div class="card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                        <span>Light / Dark Theme</span>
+                        <button class="btn-sm" onclick="toggleTheme()" id="theme-btn">Toggle</button>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span>Data Backup</span>
+                        <button class="btn-sm" onclick="exportData()">Backup</button>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
+                        <span>Data Restore</span>
+                        <label class="btn-sm" style="margin:0; cursor:pointer;">
+                            <input type="file" accept=".json" onchange="importData(event)" style="display:none;"> Restore
+                        </label>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- NAVIGATION -->
+        <nav class="bottom-nav">
+            <button class="nav-item active" onclick="switchView('dashboard', this)"><span class="material-icons-round">home</span>Home</button>
+            <button class="nav-item" onclick="switchView('library', this)"><span class="material-icons-round">menu_book</span>Library</button>
+            <button class="nav-item" onclick="switchView('flashcards', this)"><span class="material-icons-round">style</span>Flash</button>
+            <button class="nav-item" onclick="switchView('analytics', this)"><span class="material-icons-round">bar_chart</span>Mocks</button>
+            <button class="nav-item" onclick="switchView('tools', this)"><span class="material-icons-round">settings</span>Settings</button>
+        </nav>
+    </div>
+
+    <!-- MODALS -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <h3 id="modal-title">Add Item</h3>
+            <input type="text" id="modal-input" placeholder="Enter name..." style="margin-top: 15px;">
+            <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:15px;">
+                <button class="btn-sm" style="background: var(--border); color: var(--text);" onclick="closeModal()">Cancel</button>
+                <button class="btn" style="width:auto;" onclick="saveModalData()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- HISTORY MODAL -->
+    <div id="history-modal" class="modal">
+        <div class="modal-content">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <h2>To-Do History 📅</h2>
+                <button class="btn-sm" style="background: var(--red); color: white;" onclick="document.getElementById('history-modal').classList.remove('active')">Close</button>
+            </div>
+            <div id="history-list-container" style="max-height: 60vh; overflow-y: auto;"></div>
+        </div>
+    </div>
+
+    <!-- CALCULATION BOOSTER MODAL -->
+    <div id="booster-modal" class="modal">
+        <div class="modal-content">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <h2>Booster 🚀</h2>
+                <button class="btn-sm" style="background: var(--red); color: white;" onclick="document.getElementById('booster-modal').classList.remove('active')">Close</button>
+            </div>
+            
+            <select id="booster-type" onchange="toggleTableSelect()">
+                <option value="square">Squares (1 to 50)</option>
+                <option value="cube">Cubes (1 to 30)</option>
+                <option value="table">Learn Tables (1 to 30)</option>
+                <option value="f_to_p">Fraction to Percentage</option>
+                <option value="p_to_f">Percentage to Fraction</option>
+                <option value="triplets">Triplets (Under 100)</option>
+                <option value="reverse_mcq">🔥 Reverse / Mixed (MCQ Practice)</option>
+            </select>
+
+            <select id="table-select" class="hidden" onchange="generateBooster()"></select>
+            
+            <select id="booster-order" onchange="generateBooster()">
+                <option value="asc">Forward (Increasing)</option>
+                <option value="desc">Backward (Decreasing)</option>
+                <option value="mix">Mixed (Random)</option>
+            </select>
+
+            <div id="booster-grid" class="booster-grid"></div>
+            <div id="mcq-container" style="margin-top: 15px;"></div>
+        </div>
+    </div>
+
+    <!-- ADVANCED MOCK PDF READER -->
+    <div id="pdf-reader-modal" class="modal">
+        <div class="modal-content">
+            <div class="pdf-toolbar">
+                <div class="toolbar-row">
+                    <div style="display:flex; gap:10px; align-items:center;">
+                        <button class="btn-sm" style="background:#e2e8f0; color:#000; padding: 5px 10px; font-weight:bold;" onclick="changeFontSize(-2)">A-</button>
+                        <button class="btn-sm" style="background:#e2e8f0; color:#000; padding: 5px 10px; font-weight:bold;" onclick="changeFontSize(2)">A+</button>
+                    </div>
+                    <button class="btn-sm" style="background:var(--red); color:#fff;" onclick="closePdfReader()">Close</button>
+                </div>
+                <div class="toolbar-row">
+                    <div class="color-picker">
+                        <div class="color-dot bg-yellow selected" onclick="setHighlightColor('bg-yellow', this)"></div>
+                        <div class="color-dot bg-green" onclick="setHighlightColor('bg-green', this)"></div>
+                        <div class="color-dot bg-blue" onclick="setHighlightColor('bg-blue', this)"></div>
+                        <div class="color-dot bg-pink" onclick="setHighlightColor('bg-pink', this)"></div>
+                    </div>
+                    <div style="display:flex; gap:5px;">
+                        <button class="btn-sm" style="background:#e2e8f0; color:#000;" onclick="applyHighlight()">Highlight</button>
+                        <button class="btn-sm" style="background:#e2e8f0; color:#000;" onclick="addPdfNote()">+ Note</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="pdf-text-area" id="pdf-content-area">
+                <h2 style="text-align: center; margin-bottom: 20px;" id="pdf-title-display">Chapter Name</h2>
+                <p style="font-size: 12px; text-align: center; color: #666; margin-bottom: 15px;">(Select text & click Highlight. Click on existing highlight to delete)</p>
+                
+                <div id="pdf-page-text" style="font-size: 16px;">
+                    This is a simulated PDF Reader. Select any sentence or word using your finger, then click the "Highlight" button above. 
+                    <br><br>
+                    Important facts: The Revolt of 1857 was a major uprising in India. Mangal Pandey was a key figure. Bahadur Shah Zafar was the nominal leader.
+                    <br><br>
+                    You can save multiple colors (Yellow, Green, Blue, Pink). If you want to remove a highlight, simply click on the highlighted text, and it will be deleted.
+                </div>
+                
+                <div id="pdf-notes-display" style="margin-top: 20px; background: #fff3cd; padding: 10px; border-radius: 5px; font-size: 14px; border: 1px solid #ffeeba; display:none;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. GLOBAL DATA & CONFIRM SYSTEM ---
+        let db = {
+            subjects: [], notes: [], mocks: [], pdfNotes: [], pdfStates: {},
+            flashcards: [], completedChapters: [], todos: [], 
+            settings: { theme: 'dark', examName: '', examDate: '', pin: '76448', skippedTodoDate: '', alarmTime: '', alarmSound: '' },
+            stats: { streak: 0, lastActive: '', todayStudy: 0 }
+        };
+        let enteredPin = "";
+        let currentPdfName = ""; 
+        let selectedHighlightColor = 'bg-yellow';
+        let currentFontSize = 16;
+        let isAlarmPlaying = false;
+
+        // Custom Confirm Modal Logic
+        let currentConfirmCallback = null;
+        function showConfirm(title, message, callback) {
+            document.getElementById('confirm-title').innerText = title;
+            document.getElementById('confirm-message').innerText = message;
+            currentConfirmCallback = callback;
+            document.getElementById('confirm-modal').classList.add('active');
+            playPopSound();
+        }
+        function closeConfirmModal() {
+            document.getElementById('confirm-modal').classList.remove('active');
+            currentConfirmCallback = null;
+        }
+        document.getElementById('confirm-yes-btn').onclick = function() {
+            if(currentConfirmCallback) currentConfirmCallback();
+            closeConfirmModal();
+        };
+
+        const quotes = [
+            "Success is the sum of small efforts, repeated day in and day out.",
+            "Don't watch the clock; do what it does. Keep going.",
+            "The expert in anything was once a beginner.",
+            "Study while others are sleeping; work while others are loafing.",
+            "Push yourself, because no one else is going to do it for you."
+        ];
+
+        window.onload = () => {
+            loadData();
+            loadProfilePic();
+            checkStreakAndDate();
+            populateTableSelect();
+            
+            setTimeout(() => {
+                let splash = document.getElementById('splash');
+                if(splash) splash.style.opacity = '0';
+                setTimeout(() => {
+                    if(splash) splash.style.display = 'none';
+                    let lockScreen = document.getElementById('lock-screen');
+                    if(lockScreen) lockScreen.style.display = 'flex';
+                }, 500);
+            }, 1500);
+
+            setInterval(checkAlarm, 10000);
+        };
+
+        function playPopSound() {
+            let sound = document.getElementById('pop-sound');
+            if(sound) {
+                sound.currentTime = 0;
+                sound.volume = 0.3;
+                sound.play().catch(e => console.log("Audio play blocked"));
+            }
+        }
+
+        // --- 2. TO-DO LIST LOGIC ---
+        function checkTodoPrompt() {
+            let today = new Date().toDateString();
+            let todayTodos = db.todos.filter(t => t.date === today);
+            if (todayTodos.length === 0 && db.settings.skippedTodoDate !== today) {
+                let modal = document.getElementById('todo-modal');
+                if(modal) { modal.classList.add('active'); renderPromptTodos(); playPopSound(); }
+            }
+        }
+
+        function renderPromptTodos() {
+            let container = document.getElementById('prompt-todo-list');
+            if(!container) return;
+            container.innerHTML = '';
+            let today = new Date().toDateString();
+            let todayTodos = db.todos.filter(t => t.date === today);
+            if(todayTodos.length === 0) {
+                container.innerHTML = `<p style="text-align:center; font-size:12px; color:var(--muted); padding: 10px;">Koi task nahi hai. Niche se add karein.</p>`;
+            } else {
+                todayTodos.forEach(todo => {
+                    container.innerHTML += `<div style="display:flex; justify-content:space-between; align-items:center; background: var(--input-bg); padding: 8px; border-radius: 8px; margin-bottom: 5px; border-left: 2px solid var(--primary);"><span style="font-size: 13px;">• ${todo.text}</span></div>`;
+                });
+            }
+        }
+
+        function handlePromptAddTodo(e) {
+            e.preventDefault();
+            let input = document.getElementById('prompt-todo-input');
+            if(!input) return;
+            let text = input.value.trim();
+            if(!text) return;
+            addTodo(text); input.value = ''; renderPromptTodos();
+        }
+
+        function skipTodoPrompt() {
+            db.settings.skippedTodoDate = new Date().toDateString(); saveData();
+            let modal = document.getElementById('todo-modal'); if(modal) modal.classList.remove('active');
+        }
+
+        function savePromptTodos() {
+            saveData(); let modal = document.getElementById('todo-modal'); if(modal) modal.classList.remove('active');
+        }
+
+        function handleAddTodo(e, isFromSettings = false) {
+            e.preventDefault();
+            let inputId = isFromSettings ? 'settings-todo-input' : 'new-todo-input';
+            let input = document.getElementById(inputId);
+            if(!input) return;
+            let text = input.value.trim();
+            if(!text) return;
+            addTodo(text); input.value = ''; if(!isFromSettings) input.focus();
+        }
+
+        function addTodo(text) {
+            db.todos.push({ id: Date.now().toString() + Math.random().toString(36).substr(2, 5), text: text, completed: false, date: new Date().toDateString() });
+            saveData();
+        }
+
+        function toggleTodo(id) {
+            let todo = db.todos.find(t => t.id === id);
+            if(todo) { todo.completed = !todo.completed; saveData(); }
+        }
+
+        function editTodo(id) {
+            let todo = db.todos.find(t => t.id === id);
+            if(!todo) return;
+            let newText = prompt("Edit Task:", todo.text);
+            if(newText !== null && newText.trim() !== "") { todo.text = newText.trim(); saveData(); }
+        }
+
+        function deleteTodo(id) {
+            showConfirm("Delete Task?", "Kya aap sach me ye task delete karna chahte hain?", () => {
+                db.todos = db.todos.filter(t => t.id !== id); saveData();
+            });
+        }
+
+        function renderTodos() {
+            let container = document.getElementById('todo-list-container');
+            if(!container) return;
+            container.innerHTML = '';
+            let today = new Date().toDateString();
+            let todayTodos = db.todos.filter(t => t.date === today);
+            let completedCount = 0;
+            if(todayTodos.length === 0) {
+                container.innerHTML = `<p style="text-align:center; font-size:12px; color:var(--muted);">Koi task nahi hai. Settings me jaakar add karein.</p>`;
+            } else {
+                todayTodos.forEach(todo => {
+                    if(todo.completed) completedCount++;
+                    container.innerHTML += `<li class="todo-item ${todo.completed ? 'completed' : ''}"><div class="todo-left"><input type="checkbox" class="checkbox-custom" ${todo.completed ? 'checked' : ''} onchange="toggleTodo('${todo.id}')"><span class="todo-text">${todo.text}</span></div></li>`;
+                });
+            }
+            let total = todayTodos.length;
+            let percent = total === 0 ? 0 : (completedCount / total) * 100;
+            let pText = document.getElementById('todo-progress-text');
+            let pFill = document.getElementById('todo-fill');
+            if(pText) pText.innerText = `${completedCount}/${total} Done`;
+            if(pFill) pFill.style.width = `${percent}%`;
+        }
+
+        function renderSettingsTodos() {
+            let container = document.getElementById('settings-todo-list');
+            if(!container) return;
+            container.innerHTML = '';
+            let today = new Date().toDateString();
+            let todayTodos = db.todos.filter(t => t.date === today);
+            if(todayTodos.length === 0) {
+                container.innerHTML = `<p style="text-align:center; font-size:12px; color:var(--muted);">Aaj koi task add nahi kiya gaya.</p>`;
+            } else {
+                todayTodos.forEach(todo => {
+                    container.innerHTML += `<div class="manage-task-item"><span style="${todo.completed ? 'text-decoration: line-through; color: var(--muted);' : ''}">${todo.text}</span><div class="manage-task-actions"><button class="btn-edit" onclick="editTodo('${todo.id}')">Edit</button><button class="btn-del" onclick="deleteTodo('${todo.id}')">Del</button></div></div>`;
+                });
+            }
+        }
+
+        function openHistory() {
+            let container = document.getElementById('history-list-container');
+            if(!container) return;
+            container.innerHTML = '';
+            let grouped = {};
+            db.todos.forEach(t => { if(!grouped[t.date]) grouped[t.date] = []; grouped[t.date].push(t); });
+            let dates = Object.keys(grouped).sort((a, b) => new Date(b) - new Date(a));
+            if(dates.length === 0) {
+                container.innerHTML = `<p style="text-align:center; color:var(--muted);">No history available.</p>`;
+            } else {
+                dates.forEach(date => {
+                    let html = `<div class="history-group"><div class="history-date">${date}</div>`;
+                    grouped[date].forEach(t => { html += `<div class="history-task ${t.completed ? 'done' : ''}">${t.completed ? '✅' : '⭕'} ${t.text}</div>`; });
+                    html += `</div>`; container.innerHTML += html;
+                });
+            }
+            let modal = document.getElementById('history-modal');
+            if(modal) { modal.classList.add('active'); playPopSound(); }
+        }
+
+        // --- 3. ALARM & SOUND SYSTEM ---
+        function uploadAlarmSound(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) { db.settings.alarmSound = e.target.result; saveData(); alert("Ringtone uploaded successfully!"); };
+                reader.readAsDataURL(file);
+            }
+        }
+        function setAlarm() {
+            let timeInput = document.getElementById('alarm-time').value;
+            if(!timeInput) return alert("Pehle time select karein!");
+            db.settings.alarmTime = timeInput; saveData();
+            document.getElementById('alarm-status').innerText = `Alarm set for ${timeInput}`;
+        }
+        function stopAlarm() {
+            let audio = document.getElementById('alarm-sound');
+            if(audio) { audio.pause(); audio.currentTime = 0; }
+            isAlarmPlaying = false;
+            document.getElementById('alarm-status').innerText = "Alarm Stopped.";
+        }
+        function checkAlarm() {
+            if(!db.settings.alarmTime || isAlarmPlaying) return;
+            let now = new Date();
+            let currentTime = now.getHours().toString().padStart(2, '0') + ":" + now.getMinutes().toString().padStart(2, '0');
+            if(currentTime === db.settings.alarmTime) {
+                isAlarmPlaying = true;
+                let audio = document.getElementById('alarm-sound');
+                audio.src = db.settings.alarmSound ? db.settings.alarmSound : "https://actions.google.com/sounds/v1/alarms/beep_short.ogg";
+                audio.play().catch(e => console.log("Alarm blocked by browser"));
+                alert("⏰ Alarm! Time to Study!");
+                document.getElementById('alarm-status').innerText = "🔔 Alarm Ringing!";
+            }
+        }
+
+        // --- 4. SECURITY & PIN CHANGE ---
+        function enterPin(num) {
+            if(num === 'C') { enteredPin = ""; updateDots(); return; }
+            if(num === 'DEL') { enteredPin = enteredPin.slice(0, -1); updateDots(); return; }
+            if(enteredPin.length < 5) enteredPin += num;
+            updateDots();
+            if(enteredPin.length === 5) {
+                if(enteredPin === db.settings.pin) {
+                    document.getElementById('lock-screen').style.display = 'none';
+                    showApp(); checkTodoPrompt();
+                } else { alert("Galat PIN!"); enteredPin = ""; updateDots(); }
+            }
+        }
+        function updateDots() { for(let i=1; i<=5; i++) { let dot = document.getElementById('d'+i); if(dot) dot.className = i <= enteredPin.length ? 'dot active' : 'dot'; } }
+        
+        function changePin() {
+            let current = document.getElementById('current-pin-input').value;
+            let newPin = document.getElementById('new-pin-input').value;
+            if(current !== db.settings.pin) return alert("Current PIN galat hai!");
+            if(newPin.length !== 5) return alert("Naya PIN 5 digit ka hona chahiye!");
+            db.settings.pin = newPin; saveData();
+            document.getElementById('current-pin-input').value = ''; document.getElementById('new-pin-input').value = '';
+            alert("PIN successfully change ho gaya!");
+        }
+
+        // --- 5. CALCULATION BOOSTER ---
+        const triplets = [[3,4,5], [5,12,13], [6,8,10], [7,24,25], [8,15,17], [9,12,15], [9,40,41], [10,24,26], [12,16,20], [12,35,37], [15,20,25], [15,36,39], [16,30,34], [18,24,30], [20,21,29], [20,48,52], [21,28,35], [24,32,40], [27,36,45], [28,45,53], [30,40,50], [33,44,55], [36,48,60], [40,42,58], [45,60,75], [48,55,73], [60,80,100]];
+        const percentages = [{ val: 0.5, q: "1/2", a: "50%" }, { val: 0.3333, q: "1/3", a: "33.33%" }, { val: 0.25, q: "1/4", a: "25%" }, { val: 0.2, q: "1/5", a: "20%" }, { val: 0.1666, q: "1/6", a: "16.66%" }, { val: 0.1428, q: "1/7", a: "14.28%" }, { val: 0.125, q: "1/8", a: "12.5%" }, { val: 0.1111, q: "1/9", a: "11.11%" }, { val: 0.1, q: "1/10", a: "10%" }, { val: 0.0909, q: "1/11", a: "9.09%" }, { val: 0.0833, q: "1/12", a: "8.33%" }, { val: 0.6666, q: "2/3", a: "66.66%" }, { val: 0.75, q: "3/4", a: "75%" }, { val: 0.4, q: "2/5", a: "40%" }, { val: 0.6, q: "3/5", a: "60%" }, { val: 0.8, q: "4/5", a: "80%" }];
+
+        function populateTableSelect() {
+            let select = document.getElementById('table-select'); if(!select) return;
+            let html = ''; for(let i=1; i<=30; i++) html += `<option value="${i}">Table of ${i}</option>`;
+            select.innerHTML = html;
+        }
+        function openBooster() {
+            let modal = document.getElementById('booster-modal'); if(!modal) return;
+            modal.classList.add('active'); document.getElementById('booster-type').value = 'square';
+            document.getElementById('booster-order').value = 'asc'; document.getElementById('mcq-container').innerHTML = '';
+            toggleTableSelect(); playPopSound();
+        }
+        function toggleTableSelect() {
+            let type = document.getElementById('booster-type').value;
+            let tableSelect = document.getElementById('table-select'); let grid = document.getElementById('booster-grid'); let mcqBox = document.getElementById('mcq-container');
+            mcqBox.innerHTML = ''; if(type === 'table') tableSelect.classList.remove('hidden'); else tableSelect.classList.add('hidden');
+            if(type === 'reverse_mcq') { grid.innerHTML = ''; generateMCQ(); } else { generateBooster(); }
+        }
+        function generateBooster() {
+            let type = document.getElementById('booster-type').value; let order = document.getElementById('booster-order').value;
+            let tableNum = document.getElementById('table-select').value; let grid = document.getElementById('booster-grid'); if(!grid) return;
+            grid.innerHTML = ''; let data = [];
+            if (type === 'square') { for (let i = 1; i <= 50; i++) data.push({ q: `${i}²`, a: i * i, val: i }); }
+            else if (type === 'cube') { for (let i = 1; i <= 30; i++) data.push({ q: `${i}³`, a: i * i * i, val: i }); }
+            else if (type === 'triplets') { triplets.forEach(t => data.push({ q: `${t[0]}, ${t[1]}, ?`, a: t[2], val: t[0] })); }
+            else if (type === 'f_to_p') { percentages.forEach(p => data.push({ q: p.q, a: p.a, val: p.val })); }
+            else if (type === 'p_to_f') { percentages.forEach(p => data.push({ q: p.a, a: p.q, val: p.val })); }
+            else if (type === 'table') { let t = parseInt(tableNum) || 2; for (let i = 1; i <= 10; i++) data.push({ q: `${t} × ${i}`, a: t * i, val: i }); }
+            if (order === 'desc') data.sort((a, b) => b.val - a.val);
+            else if (order === 'mix') { for (let i = data.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [data[i], data[j]] = [data[j], data[i]]; } }
+            else data.sort((a, b) => a.val - b.val);
+            data.forEach(item => grid.innerHTML += `<div class="booster-item">${item.q} = ${item.a}</div>`);
+        }
+        function generateMCQ() {
+            let mcqBox = document.getElementById('mcq-container'); let grid = document.getElementById('booster-grid'); if(!mcqBox) return;
+            mcqBox.innerHTML = ''; grid.innerHTML = '';
+            let types = ['sqrt', 'cbrt', 'pct']; let type = types[Math.floor(Math.random() * types.length)];
+            let question = ""; let correctAnswer = 0;
+            if(type === 'sqrt') { let num = Math.floor(Math.random() * 30) + 1; question = `√${num * num} = ?`; correctAnswer = num; }
+            else if (type === 'cbrt') { let num = Math.floor(Math.random() * 15) + 1; question = `∛${num * num * num} = ?`; correctAnswer = num; }
+            else { let p = percentages[Math.floor(Math.random() * percentages.length)]; question = `${p.a} of X is 100. Find X?`; correctAnswer = Math.round((100 / parseFloat(p.a)) * 100); }
+            let options = [correctAnswer];
+            while(options.length < 4) { let wrong = correctAnswer + (Math.floor(Math.random() * 10) - 5); if(wrong > 0 && !options.includes(wrong)) options.push(wrong); }
+            options.sort(() => Math.random() - 0.5);
+            let html = `<h3 style="text-align:center; margin-bottom: 15px; font-size: 22px;">${question}</h3>`;
+            options.forEach(opt => { html += `<div class="mcq-option" onclick="checkMCQ(this, ${opt}, ${correctAnswer})">${opt}</div>`; });
+            mcqBox.innerHTML = html;
+        }
+        function checkMCQ(element, selected, correct) {
+            document.querySelectorAll('.mcq-option').forEach(el => el.onclick = null);
+            if(selected === correct) { element.classList.add('correct'); element.innerText += " ✅"; playPopSound(); setTimeout(() => { generateMCQ(); }, 1000); }
+            else { element.classList.add('wrong'); element.innerText += " ❌"; document.querySelectorAll('.mcq-option').forEach(el => { if(parseInt(el.innerText) === correct) el.classList.add('correct'); }); setTimeout(() => { generateMCQ(); }, 2000); }
+        }
+
+        // --- 6. CORE APP LOGIC & RENDERING ---
+        function toggleTheme() {
+            let current = document.body.getAttribute('data-theme'); let newTheme = current === 'dark' ? 'light' : 'dark';
+            document.body.setAttribute('data-theme', newTheme); db.settings.theme = newTheme; saveData();
+        }
+        function checkStreakAndDate() {
+            let today = new Date().toDateString(); let last = db.stats.lastActive;
+            if (last !== today) {
+                let yesterday = new Date(Date.now() - 86400000).toDateString();
+                if (last === yesterday) { db.stats.streak++; } else if (last === '') { db.stats.streak = 1; } else { db.stats.streak = 1; }
+                db.stats.lastActive = today; db.stats.todayStudy = 0; saveData();
+            }
+            let sCount = document.getElementById('streak-count'); if(sCount) sCount.innerText = db.stats.streak;
+        }
+        function updateHomeUI() {
+            let examCard = document.getElementById('exam-countdown-card');
+            if(examCard) {
+                if(db.settings.examDate && db.settings.examName) {
+                    examCard.style.display = 'block';
+                    document.getElementById('exam-title-display').innerText = db.settings.examName;
+                    let examDate = new Date(db.settings.examDate); let today = new Date();
+                    examDate.setHours(0,0,0,0); today.setHours(0,0,0,0);
+                    let diffDays = Math.ceil((examDate - today) / (1000 * 60 * 60 * 24));
+                    let daysDis = document.getElementById('exam-days-display'); let msgDis = document.getElementById('exam-msg-display');
+                    if(diffDays < 0) { daysDis.innerText = "Done"; msgDis.innerText = "Exam has passed. Hope you did well!"; examCard.style.borderLeft = "4px solid var(--green)"; }
+                    else {
+                        daysDis.innerText = diffDays;
+                        if(diffDays > 30) { daysDis.style.color = "var(--green)"; examCard.style.borderLeft = "4px solid var(--green)"; msgDis.innerText = "Plenty of time, keep going!"; }
+                        else if(diffDays > 10) { daysDis.style.color = "var(--yellow)"; examCard.style.borderLeft = "4px solid var(--yellow)"; msgDis.innerText = "Time is ticking. Stay focused!"; }
+                        else { daysDis.style.color = "var(--red)"; examCard.style.borderLeft = "4px solid var(--red)"; msgDis.innerText = `Hurry up! Only ${diffDays} days left!`; }
+                    }
+                } else { examCard.style.display = 'none'; }
+            }
+            renderTodos(); renderSettingsTodos();
+        }
+        function saveExamDetails() {
+            let name = document.getElementById('settings-exam-name'); let date = document.getElementById('settings-exam-date');
+            if(name) db.settings.examName = name.value; if(date) db.settings.examDate = date.value;
+            saveData(); alert("Exam Details Saved!");
+        }
+        function showApp() { 
+            let app = document.getElementById('app'); if(app) app.style.display = 'block'; 
+            document.body.setAttribute('data-theme', db.settings.theme); renderAll(); 
+        }
+        function switchView(viewId, element) {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            let view = document.getElementById('view-' + viewId); if(view) view.classList.add('active');
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            if(element) element.classList.add('active');
+            if(viewId === 'flashcards') { populateFlashcardDropdowns(); stopFcRevision(); }
+        }
+
+        let studyInterval = null; let isStudying = false;
+        function toggleStudyTimer() {
+            let btn = document.getElementById('btn-study-timer'); if(!btn) return;
+            if(isStudying) { clearInterval(studyInterval); isStudying = false; btn.innerText = "Start"; btn.style.background = "var(--primary-grad)"; }
+            else {
+                isStudying = true; btn.innerText = "Pause"; btn.style.background = "var(--primary)";
+                studyInterval = setInterval(() => { db.stats.todayStudy++; if(db.stats.todayStudy % 10 === 0) saveData(); updateStudyTimeDisplay(); }, 1000);
+            }
+        }
+        function updateStudyTimeDisplay() {
+            let h = Math.floor(db.stats.todayStudy / 3600); let m = Math.floor((db.stats.todayStudy % 3600) / 60); let s = db.stats.todayStudy % 60;
+            let cTimer = document.getElementById('current-timer'); let tTime = document.getElementById('total-study-time');
+            if(cTimer) cTimer.innerText = `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+            if(tTime) tTime.innerText = Math.floor(db.stats.todayStudy / 60) + "m";
+        }
+
+        // --- 7. ANALYTICS ---
+        function setMockType(type) {
+            document.getElementById('mock-type').value = type;
+            document.getElementById('btn-full').classList.remove('active'); document.getElementById('btn-sectional').classList.remove('active');
+            if(type === 'Full') { document.getElementById('btn-full').classList.add('active'); document.getElementById('full-mock-fields').classList.remove('hidden'); document.getElementById('sectional-mock-fields').classList.add('hidden'); }
+            else { document.getElementById('btn-sectional').classList.add('active'); document.getElementById('full-mock-fields').classList.add('hidden'); document.getElementById('sectional-mock-fields').classList.remove('hidden'); }
+        }
+        function saveAdvancedMock() {
+            let numEl = document.getElementById('mock-number'); let examEl = document.getElementById('exam-name'); let typeEl = document.getElementById('mock-type'); let sourceEl = document.getElementById('mock-source'); let dateEl = document.getElementById('mock-date'); let obtEl = document.getElementById('overall-obtained'); let totEl = document.getElementById('overall-total'); let percentileEl = document.getElementById('mock-percentile'); let rankEl = document.getElementById('mock-rank'); let accEl = document.getElementById('mock-accuracy');
+            if(!numEl || !examEl || !typeEl || !sourceEl || !dateEl || !obtEl || !totEl || !percentileEl || !rankEl || !accEl) return;
+            let num = numEl.value; let exam = examEl.value; let type = typeEl.value; let source = sourceEl.value; let date = dateEl.value; let obt = parseFloat(obtEl.value); let tot = parseFloat(totEl.value); let percentile = percentileEl.value; let rank = rankEl.value; let acc = accEl.value;
+            if(!num || !exam || isNaN(obt) || isNaN(tot)) return alert("Please fill required fields!");
+            let percentage = ((obt/tot)*100).toFixed(1); let color = "var(--red)"; if(percentage >= 70) color = "var(--green)"; else if(percentage >= 45) color = "var(--yellow)";
+            let extraDetails = type === 'Full' ? `Math:${document.getElementById('math-marks').value||0}, GK:${document.getElementById('gk-marks').value||0}, GS:${document.getElementById('gs-marks').value||0}, Reas:${document.getElementById('reasoning-marks').value||0}` : `Subject: ${document.getElementById('sectional-subject').value}`;
+            db.mocks.push({ id: Date.now().toString(), num, exam, type, source, date, obt, tot, percentage, color, percentile, rank, acc, extraDetails });
+            document.querySelectorAll('#view-analytics input').forEach(inp => inp.value = ''); saveData();
+        }
+        function deleteMock(id) {
+            showConfirm("Delete Mock?", "Kya aap is mock record ko delete karna chahte hain?", () => { db.mocks = db.mocks.filter(m => m.id !== id); saveData(); });
+        }
+        function renderMocks() {
+            let container = document.getElementById('analytics-list'); if(!container) return;
+            container.innerHTML = '';
+            db.mocks.slice().reverse().forEach(mock => {
+                container.innerHTML += `<div class="card"><div style="display:flex; justify-content:space-between; margin-bottom:5px;"><strong>Mock ${mock.num} - ${mock.exam}</strong><button class="btn-del" style="font-size:10px;" onclick="deleteMock('${mock.id}')">Delete</button></div><div style="font-size:12px; color:var(--muted); margin-bottom:10px;">Type: ${mock.type} | Source: ${mock.source || 'N/A'}<br>Rank: ${mock.rank || '-'} | %ile: ${mock.percentile || '-'} | Accuracy: ${mock.acc || '-'}%<br><span style="color:var(--text);">${mock.extraDetails}</span></div><div style="display:flex; justify-content:space-between; align-items:center;"><span style="color:${mock.color}; font-weight:bold;">${mock.obt} / ${mock.tot} (${mock.percentage}%)</span></div><div class="progress-bar"><div class="progress-fill" style="width: ${mock.percentage}%; background: ${mock.color}"></div></div></div>`;
+            });
+        }
+
+        // --- 8. PDF READER ---
+        function openPdfReader(pdfName) {
+            currentPdfName = pdfName; let titleDis = document.getElementById('pdf-title-display'); let modal = document.getElementById('pdf-reader-modal'); let textArea = document.getElementById('pdf-page-text'); if(!titleDis || !modal || !textArea) return;
+            titleDis.innerText = pdfName; modal.classList.add('active');
+            if(db.pdfStates && db.pdfStates[pdfName]) { textArea.innerHTML = db.pdfStates[pdfName].html; textArea.style.fontSize = db.pdfStates[pdfName].fontSize + 'px'; currentFontSize = db.pdfStates[pdfName].fontSize; }
+            else { textArea.innerHTML = `This is a simulated PDF Reader. Select text & highlight.<br><br>Important facts: The Revolt of 1857 was a major uprising in India.`; textArea.style.fontSize = '16px'; currentFontSize = 16; }
+            renderPdfNotes(pdfName); attachHighlightDeleteEvents();
+        }
+        function closePdfReader() { let m = document.getElementById('pdf-reader-modal'); if(m) m.classList.remove('active'); }
+        function changeFontSize(change) { currentFontSize += change; if(currentFontSize < 10) currentFontSize = 10; if(currentFontSize > 30) currentFontSize = 30; let textArea = document.getElementById('pdf-page-text'); if(textArea) textArea.style.fontSize = currentFontSize + 'px'; savePdfState(); }
+        function setHighlightColor(colorClass, element) { selectedHighlightColor = colorClass; document.querySelectorAll('.color-dot').forEach(dot => dot.classList.remove('selected')); if(element) element.classList.add('selected'); }
+        function applyHighlight() {
+            let selection = window.getSelection(); if (selection.rangeCount === 0 || selection.toString().trim() === '') return alert("Pehle text select karein!");
+            let range = selection.getRangeAt(0); let span = document.createElement('span'); span.className = 'highlight-span ' + selectedHighlightColor;
+            try { range.surroundContents(span); } catch (e) { alert("Invalid selection."); return; }
+            selection.removeAllRanges(); savePdfState(); attachHighlightDeleteEvents();
+        }
+        function attachHighlightDeleteEvents() {
+            let textArea = document.getElementById('pdf-page-text'); if(!textArea) return;
+            textArea.onclick = function(e) {
+                if (e.target.classList.contains('highlight-span')) {
+                    if(confirm("Delete highlight?")) { let parent = e.target.parentNode; while (e.target.firstChild) parent.insertBefore(e.target.firstChild, e.target); parent.removeChild(e.target); savePdfState(); }
+                }
+            };
+        }
+        function savePdfState() { if(!db.pdfStates) db.pdfStates = {}; let textArea = document.getElementById('pdf-page-text'); if(!textArea) return; db.pdfStates[currentPdfName] = { html: textArea.innerHTML, fontSize: currentFontSize }; saveData(); }
+        function addPdfNote() { let note = prompt("Note likhein:"); if(note) { db.pdfNotes.push({ pdf: currentPdfName, text: note }); saveData(); renderPdfNotes(currentPdfName); } }
+        function renderPdfNotes(pdfName) {
+            let c = document.getElementById('pdf-notes-display'); if(!c) return; c.innerHTML = '';
+            let notes = db.pdfNotes.filter(n => n.pdf === pdfName);
+            if(notes.length > 0) { c.style.display = 'block'; c.innerHTML = `<strong>Attached Notes:</strong><br>`; notes.forEach(n => c.innerHTML += `📌 ${n.text}<br>`); } else { c.style.display = 'none'; }
+        }
+
+        // --- 9. LIBRARY & FLASHCARDS ---
+        let modalAction = null; let parentIds = {};
+        function openModal(action, subId = null, chapId = null, pdfId = null, oldVal = "") {
+            modalAction = action; parentIds = { subId, chapId, pdfId };
+            let m = document.getElementById('modal'); let input = document.getElementById('modal-input'); let title = document.getElementById('modal-title');
+            if(m && input && title) {
+                m.classList.add('active'); input.value = oldVal;
+                if(action === 'subject') title.innerText = oldVal ? "Edit Subject" : "Add Subject";
+                if(action === 'chapter') title.innerText = oldVal ? "Edit Chapter" : "Add Chapter";
+                if(action === 'pdf') title.innerText = oldVal ? "Edit PDF" : "Add PDF Name";
+            }
+        }
+        function closeModal() { let m = document.getElementById('modal'); if(m) m.classList.remove('active'); }
+        function saveModalData() {
+            let input = document.getElementById('modal-input'); if(!input) return; let val = input.value.trim(); if(!val) return alert("Name likhein!");
+            if(modalAction === 'subject') { if(parentIds.subId) { let sub = db.subjects.find(s => s.id === parentIds.subId); if(sub) sub.name = val; } else { db.subjects.push({ id: Date.now().toString(), name: val, chapters: [] }); } }
+            else if(modalAction === 'chapter') { let sub = db.subjects.find(s => s.id === parentIds.subId); if(sub) { if(parentIds.chapId) { let chap = sub.chapters.find(c => c.id === parentIds.chapId); if(chap) chap.name = val; } else { sub.chapters.push({ id: Date.now().toString(), name: val, pdfs: [] }); } } }
+            else if(modalAction === 'pdf') { let sub = db.subjects.find(s => s.id === parentIds.subId); if(sub) { let chap = sub.chapters.find(c => c.id === parentIds.chapId); if(chap) { if(parentIds.pdfId) { let pdf = chap.pdfs.find(p => p.id === parentIds.pdfId); if(pdf) pdf.name = val; } else { chap.pdfs.push({ id: Date.now().toString(), name: val }); } } } }
+            closeModal(); saveData();
+        }
+        function toggleChapterStatus(subId, chapId) { let index = db.completedChapters.indexOf(chapId); if(index > -1) db.completedChapters.splice(index, 1); else db.completedChapters.push(chapId); saveData(); }
+        function deleteSubject(subId) { showConfirm("Delete Subject?", "Warning: Is subject ko delete karne se iske saare chapters aur PDFs bhi delete ho jayenge. Kya aap sure hain?", () => { db.subjects = db.subjects.filter(s => s.id !== subId); saveData(); }); }
+        function deleteChapter(subId, chapId) { showConfirm("Delete Chapter?", "Warning: Is chapter ke saare PDFs bhi delete ho jayenge. Kya aap sure hain?", () => { let sub = db.subjects.find(s => s.id === subId); if(sub) sub.chapters = sub.chapters.filter(c => c.id !== chapId); db.completedChapters = db.completedChapters.filter(id => id !== chapId); saveData(); }); }
+        function deletePdf(subId, chapId, pdfId) { showConfirm("Delete PDF?", "Kya aap is PDF ko delete karna chahte hain?", () => { let sub = db.subjects.find(s => s.id === subId); if(sub) { let chap = sub.chapters.find(c => c.id === chapId); if(chap) chap.pdfs = chap.pdfs.filter(p => p.id !== pdfId); saveData(); } }); }
+        
+        function renderLibrary() {
+            let container = document.getElementById('library-list'); if(!container) return;
+            container.innerHTML = '';
+            let totalChaps = 0; let completed = 0; let statSub = document.getElementById('stat-sub');
+            if(db.subjects.length === 0) { container.innerHTML = `<p style="color:var(--muted); text-align:center;">No subjects added.</p>`; if(statSub) statSub.innerText = "0%"; return; }
+            db.subjects.forEach(sub => {
+                let html = `<div class="card"><div style="display:flex; justify-content:space-between; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:10px;"><span>📘 ${sub.name}</span><div><button class="btn-sm" style="background: var(--yellow); color: black;" onclick="openModal('subject', '${sub.id}', null, null, '${sub.name}')">Edit</button><button class="btn-sm" onclick="openModal('chapter', '${sub.id}')">+Chap</button><button class="btn-sm" style="background: var(--red);" onclick="deleteSubject('${sub.id}')">Del</button></div></div>`;
+                sub.chapters.forEach(chap => {
+                    totalChaps++; let isChecked = db.completedChapters.includes(chap.id); if(isChecked) completed++;
+                    html += `<div style="margin-left: 10px; margin-bottom: 10px;"><div style="display:flex; justify-content:space-between; align-items:center; font-size:14px; color:var(--text); margin-bottom:5px;"><div style="display:flex; align-items:center; gap:8px;"><input type="checkbox" class="checkbox-custom" ${isChecked ? 'checked' : ''} onchange="toggleChapterStatus('${sub.id}', '${chap.id}')"><span style="${isChecked ? 'text-decoration: line-through; color:var(--muted)' : ''}">📁 ${chap.name}</span></div><div><button class="btn-sm" style="background: var(--yellow); color: black;" onclick="openModal('chapter', '${sub.id}', '${chap.id}', null, '${chap.name}')">Edit</button><button class="btn-sm" onclick="openModal('pdf', '${sub.id}', '${chap.id}')">+PDF</button><button class="btn-sm" style="background: var(--red);" onclick="deleteChapter('${sub.id}', '${chap.id}')">Del</button></div></div>`;
+                    chap.pdfs.forEach(pdf => {
+                        html += `<div style="display:flex; justify-content:space-between; background:var(--input-bg); padding:10px; border-radius:8px; margin-left:25px; margin-top:5px; font-size:12px; align-items:center;"><span>📄 ${pdf.name}</span><div><button class="btn-sm" onclick="openPdfReader('${pdf.name}')">Open</button><button class="btn-sm" style="background: var(--yellow); color: black;" onclick="openModal('pdf', '${sub.id}', '${chap.id}', '${pdf.id}', '${pdf.name}')">Edit</button><button class="btn-sm" style="background: var(--red);" onclick="deletePdf('${sub.id}', '${chap.id}', '${pdf.id}')">X</button></div></div>`;
+                    });
+                    html += `</div>`;
+                });
+                container.innerHTML += html + `</div>`;
+            });
+            let sylPercent = totalChaps === 0 ? 0 : Math.round((completed / totalChaps) * 100); if(statSub) statSub.innerText = sylPercent + "%";
+        }
+
+        // Flashcard Logic
+        function populateFlashcardDropdowns() {
+            let fcSub = document.getElementById('fc-subject-select'); let stSub = document.getElementById('study-subject-select'); if(!fcSub || !stSub) return;
+            let options = `<option value="">Select Subject</option>`; db.subjects.forEach(s => options += `<option value="${s.id}">${s.name}</option>`); fcSub.innerHTML = options; stSub.innerHTML = options;
+        }
+        function updateFcChapters() {
+            let subEl = document.getElementById('fc-subject-select'); let chapSelect = document.getElementById('fc-chapter-select'); if(!subEl || !chapSelect) return;
+            let subId = subEl.value; chapSelect.innerHTML = `<option value="">Select Chapter</option>`;
+            if(subId) { let sub = db.subjects.find(s => s.id === subId); if(sub) sub.chapters.forEach(c => chapSelect.innerHTML += `<option value="${c.id}">${c.name}</option>`); }
+        }
+        function updateStudyChapters() {
+            let subEl = document.getElementById('study-subject-select'); let chapSelect = document.getElementById('study-chapter-select'); if(!subEl || !chapSelect) return;
+            let subId = subEl.value; chapSelect.innerHTML = `<option value="">Select Chapter</option>`;
+            if(subId) { let sub = db.subjects.find(s => s.id === subId); if(sub) sub.chapters.forEach(c => chapSelect.innerHTML += `<option value="${c.id}">${c.name}</option>`); }
+        }
+        function saveFlashcard() {
+            let subEl = document.getElementById('fc-subject-select'); let chapEl = document.getElementById('fc-chapter-select'); let frontEl = document.getElementById('fc-front'); let backEl = document.getElementById('fc-back'); if(!subEl || !chapEl || !frontEl || !backEl) return;
+            let subId = subEl.value; let chapId = chapEl.value; let front = frontEl.value; let back = backEl.value;
+            if(!subId || !chapId || !front || !back) return alert("Sabhi fields bharein!");
+            db.flashcards.push({ id: Date.now().toString(), subId, chapId, front, back });
+            frontEl.value = ''; backEl.value = ''; saveData(); alert("Flashcard Saved! Ab aap revision shuru kar sakte hain.");
+        }
+        
+        // --- NEW FLASHCARD REVISION LOGIC ---
+        let activeFcDeck = [];
+        let fcIndex = 0;
+        let fcCorrect = 0;
+        let fcWrong = 0;
+        let fcFlipped = false;
+        let fcDragging = false;
+        let fcStartX = 0;
+        let fcCurrentX = 0;
+
+        function startFcRevision() {
+            let subId = document.getElementById('study-subject-select').value;
+            let chapId = document.getElementById('study-chapter-select').value;
+            if(!subId || !chapId) return alert("Pehle Subject aur Chapter select karein!");
+
+            // Filter flashcards for selected chapter
+            activeFcDeck = db.flashcards.filter(c => c.chapId === chapId);
+            if(activeFcDeck.length === 0) return alert("Is chapter me koi flashcard nahi hai. Pehle upar se banayein!");
+
+            fcIndex = 0;
+            fcCorrect = 0;
+            fcWrong = 0;
+            document.getElementById('fcCorrectCount').innerText = 0;
+            document.getElementById('fcWrongCount').innerText = 0;
+
+            document.getElementById('fc-selection-area').style.display = 'none';
+            document.getElementById('fc-play-area').style.display = 'block';
+            
+            // Get Subject Name for Tag
+            let sub = db.subjects.find(s => s.id === subId);
+            document.getElementById('fcCardTag').innerText = sub ? sub.name.toUpperCase() : "SUBJECT";
+
+            loadNextFcCard();
+        }
+
+        function stopFcRevision() {
+            document.getElementById('fc-selection-area').style.display = 'block';
+            document.getElementById('fc-play-area').style.display = 'none';
+            document.getElementById('fcCardWrapper').className = 'fc-card-wrapper';
+        }
+
+        function loadNextFcCard() {
+            let wrapper = document.getElementById('fcCardWrapper');
+            let cardText = document.getElementById('fcCardText');
+            let revealBtn = document.getElementById('fcRevealBtn');
+
+            if (fcIndex >= activeFcDeck.length) {
+                cardText.innerText = "Revision Complete! 🎉";
+                revealBtn.innerText = "Restart";
+                revealBtn.onclick = () => { fcIndex = 0; loadNextFcCard(); };
+                return;
+            }
+
+            let card = activeFcDeck[fcIndex];
+            cardText.innerText = card.front;
+            fcFlipped = false;
+            revealBtn.innerText = "Tap to See";
+
+            wrapper.className = 'fc-card-wrapper'; 
+            wrapper.style.transition = 'none';
+            wrapper.style.transform = 'translate3d(0,0,0)';
+            wrapper.style.opacity = 1;
+            
+            setTimeout(() => { 
+                wrapper.style.transition = 'transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.3s ease'; 
+            }, 50);
+
+            cardText.style.opacity = 1;
+            cardText.style.transform = 'scale(1)';
+        }
+
+        function toggleFcAnswer(e) {
+            e.stopPropagation();
+            if (fcIndex >= activeFcDeck.length) return;
+            
+            let card = activeFcDeck[fcIndex];
+            let cardText = document.getElementById('fcCardText');
+            let revealBtn = document.getElementById('fcRevealBtn');
+            
+            fcFlipped = !fcFlipped;
+            
+            cardText.style.opacity = 0;
+            cardText.style.transform = 'scale(0.95)';
+            
+            setTimeout(() => {
+                cardText.innerText = fcFlipped ? card.back : card.front;
+                cardText.style.opacity = 1;
+                cardText.style.transform = 'scale(1)';
+            }, 150);
+
+            revealBtn.innerText = fcFlipped ? "Show Q" : "Tap to See";
+        }
+
+        // Swipe Logic for Flashcard
+        let fcWrapper = document.getElementById('fcCardWrapper');
+        
+        fcWrapper.addEventListener('pointerdown', (e) => {
+            if (fcIndex >= activeFcDeck.length) return;
+            if(e.target.closest('.fc-bottom-controls')) return; // Ignore if clicking buttons
+            
+            fcStartX = e.clientX;
+            fcDragging = true;
+            fcWrapper.style.transition = 'none'; 
+        });
+
+        fcWrapper.addEventListener('pointermove', (e) => {
+            if (!fcDragging) return;
+            fcCurrentX = e.clientX - fcStartX;
+            let rotate = fcCurrentX * 0.05; 
+            
+            fcWrapper.style.transform = `translate3d(${fcCurrentX}px, 0, 0) rotate(${rotate}deg)`;
+            
+            let opacity = 1 - Math.abs(fcCurrentX) / 300;
+            fcWrapper.style.opacity = opacity > 0 ? opacity : 0;
+        });
+
+        window.addEventListener('pointerup', () => {
+            if (!fcDragging) return;
+            fcDragging = false;
+            
+            fcWrapper.style.transition = 'transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.1), opacity 0.3s ease';
+
+            if (fcCurrentX > 50) {
+                // Swiped Right (Correct)
+                fcCorrect++;
+                document.getElementById('fcCorrectCount').innerText = fcCorrect;
+                fcWrapper.classList.add('fc-swipe-right');
+                nextFcCard();
+            } 
+            else if (fcCurrentX < -50) {
+                // Swiped Left (Wrong)
+                fcWrong++;
+                document.getElementById('fcWrongCount').innerText = fcWrong;
+                fcWrapper.classList.add('fc-swipe-left');
+                nextFcCard();
+            } 
+            else {
+                fcWrapper.style.transform = 'translate3d(0,0,0) rotate(0deg)';
+                fcWrapper.style.opacity = 1;
+            }
+            fcCurrentX = 0;
+        });
+
+        function nextFcCard() {
+            setTimeout(() => {
+                fcIndex++;
+                loadNextFcCard();
+            }, 350); 
+        }
+
+        // --- 10. DATA STORAGE & RENDER ---
+        function uploadProfilePic(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) { localStorage.setItem('rohitProfilePic', e.target.result); loadProfilePic(); alert("Photo Updated!"); };
+                reader.readAsDataURL(file);
+            }
+        }
+        function loadProfilePic() {
+            let savedPic = localStorage.getItem('rohitProfilePic');
+            let lockImg = document.getElementById('lock-profile-img'); let homeImg = document.getElementById('home-profile-img'); let setImg = document.getElementById('settings-profile-img'); let defaultIcon = document.getElementById('lock-default-icon');
+            if(!lockImg || !homeImg || !setImg || !defaultIcon) return;
+            if (savedPic) {
+                lockImg.src = savedPic; lockImg.style.display = 'block'; homeImg.src = savedPic; homeImg.style.display = 'block'; setImg.src = savedPic; setImg.style.display = 'block'; defaultIcon.style.display = 'none';
+            } else {
+                lockImg.style.display = 'none'; homeImg.style.display = 'none'; setImg.style.display = 'none'; defaultIcon.style.display = 'block';
+            }
+        }
+        function exportData() {
+            let dataStr = JSON.stringify(db); let dataBlob = new Blob([dataStr], {type: "application/json"});
+            let url = URL.createObjectURL(dataBlob); let downloadAnchorNode = document.createElement('a');
+            downloadAnchorNode.href = url; downloadAnchorNode.download = "studypro_backup.json";
+            document.body.appendChild(downloadAnchorNode); downloadAnchorNode.click(); downloadAnchorNode.remove();
+        }
+        function importData(event) {
+            const file = event.target.files[0]; if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    let importedData = JSON.parse(e.target.result);
+                    if(importedData.subjects) { db = importedData; saveData(); alert("Data Restored!"); location.reload(); }
+                    else { alert("Invalid Backup File!"); }
+                } catch(err) { alert("Error reading file."); }
+            };
+            reader.readAsText(file);
+        }
+        function loadData() {
+            let saved = localStorage.getItem('studyProUltimate');
+            if(saved) {
+                try {
+                    let parsed = JSON.parse(saved);
+                    db.subjects = parsed.subjects || []; db.notes = parsed.notes || []; db.mocks = parsed.mocks || [];
+                    db.pdfNotes = parsed.pdfNotes || []; db.pdfStates = parsed.pdfStates || {}; db.flashcards = parsed.flashcards || [];
+                    db.completedChapters = parsed.completedChapters || []; db.todos = parsed.todos || []; 
+                    db.settings = { ...db.settings, ...(parsed.settings || {}) }; db.stats = { ...db.stats, ...(parsed.stats || {}) };
+                } catch(e) { console.log("Data corrupted, starting fresh."); }
+            }
+        }
+        function saveData() { localStorage.setItem('studyProUltimate', JSON.stringify(db)); renderAll(); }
+        function renderAll() {
+            let statPdf = document.getElementById('stat-pdf'); let statNote = document.getElementById('stat-note');
+            if(statPdf) statPdf.innerText = db.subjects.reduce((acc, sub) => acc + sub.chapters.reduce((cAcc, c) => cAcc + c.pdfs.length, 0), 0);
+            if(statNote) statNote.innerText = db.notes.length;
+            renderLibrary(); renderMocks(); updateStudyTimeDisplay(); updateHomeUI();
+            let sName = document.getElementById('settings-exam-name'); let sDate = document.getElementById('settings-exam-date');
+            if(sName && db.settings.examName) sName.value = db.settings.examName;
+            if(sDate && db.settings.examDate) sDate.value = db.settings.examDate;
+            let streak = document.getElementById('streak-count'); if(streak) streak.innerText = db.stats.streak;
+            let nc = document.getElementById('notes-list'); 
+            if(nc) {
+                nc.innerHTML = '';
+                db.notes.forEach(note => {
+                    nc.innerHTML += `<div class="card" style="border-left: 4px solid var(--primary);"><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 5px;"><h4>${note.title}</h4><div><button class="btn-sm" style="background: var(--yellow); color: black;" onclick="editNote('${note.id}')">Edit</button><button class="btn-sm" style="background: var(--red);" onclick="deleteNote('${note.id}')">X</button></div></div><p style="font-size:12px; color:var(--muted);">${note.date}</p><p style="font-size:13px; white-space:pre-wrap;">${note.content}</p></div>`;
+                });
+            }
+        }
+        function saveNote() {
+            let titleEl = document.getElementById('note-title'); let contentEl = document.getElementById('note-content'); if(!titleEl || !contentEl) return;
+            let title = titleEl.value; let content = contentEl.value; if(!title || !content) return alert("Title and Content required!");
+            db.notes.push({ id: Date.now().toString(), title, content, date: new Date().toLocaleDateString() });
+            titleEl.value = ''; contentEl.value = ''; saveData();
+        }
+        function editNote(id) {
+            let note = db.notes.find(n => n.id === id); if(!note) return;
+            let newTitle = prompt("Edit Note Title:", note.title); let newContent = prompt("Edit Note Content:", note.content);
+            if(newTitle !== null && newContent !== null) { note.title = newTitle; note.content = newContent; saveData(); }
+        }
+        function deleteNote(id) { showConfirm("Delete Note?", "Kya aap is note ko delete karna chahte hain?", () => { db.notes = db.notes.filter(n => n.id !== id); saveData(); }); }
+    </script>
+</body>
+</html>
