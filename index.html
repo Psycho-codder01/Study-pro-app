@@ -75,18 +75,29 @@
         .modal.active { display: flex; }
         .modal-content { background: var(--card); color: var(--text); width: 90%; max-width: 400px; padding: 20px; border-radius: 20px; border: 1px solid var(--border); animation: scaleIn 0.3s; max-height: 90vh; overflow-y: auto; }
 
-        /* Advanced PDF Reader CSS */
-        #pdf-reader-modal .modal-content { background: #fff; color: #000; height: 90vh; display: flex; flex-direction: column; max-width: 100%; border-radius: 15px 15px 0 0; margin-top: 10vh; padding: 0; }
-        .pdf-toolbar { display: flex; flex-direction: column; padding: 10px; background: #f1f5f9; border-bottom: 1px solid #cbd5e1; gap: 10px; }
-        .toolbar-row { display: flex; justify-content: space-between; align-items: center; width: 100%; gap: 10px; }
-        .color-picker { display: flex; gap: 8px; align-items: center; }
-        .color-dot { width: 20px; height: 20px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; transition: 0.2s; }
-        .color-dot.selected { border-color: #000; transform: scale(1.2); }
-        .bg-yellow { background-color: #fef08a; color: #000; } .bg-green { background-color: #bbf7d0; color: #000; }
-        .bg-blue { background-color: #bfdbfe; color: #000; } .bg-pink { background-color: #fbcfe8; color: #000; }
-        .pdf-text-area { flex: 1; padding: 20px; overflow-y: auto; font-family: serif; font-size: 16px; line-height: 1.6; }
-        .highlight-span { cursor: pointer; border-radius: 3px; transition: 0.2s; }
-        .highlight-span:active { opacity: 0.5; }
+        /* PDF.js reader – isolated from the app theme */
+        #pdf-reader-modal { z-index: 2000; }
+        #pdf-reader-modal .modal-content { background:#fff;color:#111;height:94vh;width:100%;max-width:100%;display:flex;flex-direction:column;border-radius:16px 16px 0 0;margin-top:6vh;padding:0;overflow:hidden; }
+        .pdf-toolbar { flex-shrink:0;display:flex;flex-direction:column;padding:9px 10px;background:#f1f5f9;border-bottom:1px solid #cbd5e1;gap:9px; }
+        .toolbar-row { display:flex;justify-content:space-between;align-items:center;width:100%;gap:7px; }
+        .color-picker { display:flex;gap:9px;align-items:center; }
+        .color-dot { width:25px;height:25px;border-radius:50%;cursor:pointer;border:2px solid rgba(15,23,42,.12);box-shadow:0 1px 3px #0002;touch-action:manipulation; }
+        .color-dot.selected { outline:2px solid #111;outline-offset:2px;transform:scale(1.08); }
+        .bg-yellow { background-color:#ffe45c;color:#000; } .bg-green { background-color:#71e69a;color:#000; }
+        .bg-blue { background-color:#78c4ff;color:#000; } .bg-pink { background-color:#ff9dcc;color:#000; }
+        .pdf-highlight-help { font-size:11px;color:#334155;line-height:1.25; }
+        .pdf-text-layer { z-index:2; }
+        .pdf-saved-highlight { mix-blend-mode:multiply; opacity:.52!important; }
+        .pdf-text-area { flex:1;min-width:0;padding:12px;overflow:auto;overflow-x:auto;overflow-y:auto;background:#64748b;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y; }\n#pdf-pages-container { width:max-content;min-width:100%; }\n.pdf-page { position:relative;flex:none;margin:0 auto 14px;background:#fff;box-shadow:0 2px 12px #0005;scroll-margin:10px;max-width:none; }
+        .pdf-page { position:relative;margin:0 auto 14px;background:#fff;box-shadow:0 2px 12px #0005;scroll-margin:10px; }
+        .pdf-search-hit { background:rgba(250,204,21,.75)!important;color:#111!important;border-radius:2px; }
+        .pdf-search-current { outline:2px solid #f97316; }
+        .pdf-page canvas { display:block;width:100%;height:auto; }
+        .pdf-text-layer { position:absolute;inset:0;overflow:hidden;line-height:1;opacity:1;user-select:text;-webkit-user-select:text; }
+        .pdf-text-layer span { position:absolute;white-space:pre;transform-origin:0 0;color:transparent;cursor:text; }
+        .pdf-text-layer ::selection { background:rgba(59,130,246,.28); }
+        .pdf-note { background:#fff3cd;color:#111;padding:9px;border-radius:7px;margin:8px 0;font-size:13px; }
+        @media (max-width:480px) { #pdf-reader-modal .modal-content{height:96vh;margin-top:4vh;} .pdf-toolbar{padding:8px;} }
         
         .progress-bar { width: 100%; height: 8px; background: var(--border); border-radius: 4px; margin-top: 5px; overflow: hidden; }
         .progress-fill { height: 100%; width: 0%; transition: width 0.5s; }
@@ -319,14 +330,34 @@
                     </p>
                 </div>
 
-                <div class="card" style="display: flex; justify-content: space-between; align-items: center;">
-                    <div>
-                        <h3 style="font-size: 16px;">Study Stopwatch</h3>
-                        <p style="font-size: 12px; color: var(--muted);">Track your reading time</p>
+                <div class="card">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
+                        <div>
+                            <h3 style="font-size:16px;">Study Timer</h3>
+                            <p style="font-size:12px; color:var(--muted);">Stopwatch ya countdown se study track karein</p>
+                        </div>
+                        <div style="display:flex; gap:6px;">
+                            <button class="btn-sm" id="btn-mode-stopwatch" onclick="setStudyTimerMode('stopwatch')">Stopwatch</button>
+                            <button class="btn-sm" id="btn-mode-countdown" style="background:#64748b; color:white;" onclick="setStudyTimerMode('countdown')">Countdown</button>
+                        </div>
                     </div>
-                    <div style="text-align: right;">
-                        <div id="current-timer" style="font-size: 24px; font-weight: bold; color: var(--primary);">00:00:00</div>
-                        <button class="btn-sm" style="margin-top: 5px;" onclick="toggleStudyTimer()" id="btn-study-timer">Start</button>
+                    <div id="countdown-setter" style="display:none; margin-bottom:12px;">
+                        <p style="font-size:12px; color:var(--muted); margin-bottom:7px;">Countdown ka time set karein</p>
+                        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px;">
+                            <label style="font-size:11px; color:var(--muted);">Hours<input id="study-set-hours" type="number" min="0" max="99" value="0" class="input" style="width:100%; margin-top:4px;"></label>
+                            <label style="font-size:11px; color:var(--muted);">Minutes<input id="study-set-minutes" type="number" min="0" max="59" value="25" class="input" style="width:100%; margin-top:4px;"></label>
+                            <label style="font-size:11px; color:var(--muted);">Seconds<input id="study-set-seconds" type="number" min="0" max="59" value="0" class="input" style="width:100%; margin-top:4px;"></label>
+                        </div>
+                        <button class="btn-sm" onclick="applyStudyCountdown()" style="margin-top:8px;">Set Timer</button>
+                    </div>
+                    <div style="text-align:center;">
+                        <div id="current-timer" style="font-size:32px; font-weight:bold; color:var(--primary); font-variant-numeric:tabular-nums;">00:00:00</div>
+                        <div id="study-timer-status" style="font-size:11px; color:var(--muted); margin-top:3px;">Stopwatch ready</div>
+                        <div style="display:flex; gap:7px; justify-content:center; margin-top:12px; flex-wrap:wrap;">
+                            <button class="btn-sm" onclick="toggleStudyTimer()" id="btn-study-timer">Start</button>
+                            <button class="btn-sm" style="background:#64748b; color:white;" onclick="resetStudyTimer()" id="btn-study-reset">Reset</button>
+                            <button class="btn-sm" style="background:var(--red); color:white;" onclick="restartStudyTimer()" id="btn-study-restart">Restart</button>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -456,9 +487,13 @@
                         <input type="file" accept="audio/*" id="alarm-file-input" onchange="uploadAlarmSound(event)"> 
                         🎵 Upload Custom Ringtone
                     </label>
-                    <div style="display: flex; gap: 10px; margin-top: 10px;">
-                        <button class="btn" style="flex: 1;" onclick="setAlarm()">Set Alarm</button>
-                        <button class="btn" style="flex: 1;" onclick="stopAlarm()">Stop</button>
+                    <div style="display: flex; gap: 8px; margin-top: 10px; flex-wrap:wrap;">
+                        <button class="btn" style="flex: 1; min-width:110px;" onclick="setAlarm()">Set Alarm</button>
+                        <button class="btn" style="flex: 1; min-width:90px;" onclick="stopAlarm()">Stop</button>
+                    </div>
+                    <div style="display:flex; gap:8px; margin-top:8px;">
+                        <button class="btn" style="flex:1; background:#64748b;" onclick="resetAlarmTime()">Reset Time</button>
+                        <button class="btn" style="flex:1; background:var(--red);" onclick="deleteAlarm()">Delete Alarm</button>
                     </div>
                     <p id="alarm-status" style="font-size: 12px; color: var(--green); margin-top: 10px; text-align: center;"></p>
                 </div>
@@ -532,6 +567,7 @@
         <div class="modal-content">
             <h3 id="modal-title">Add Item</h3>
             <input type="text" id="modal-input" placeholder="Enter name..." style="margin-top: 15px;">
+            <div id="pdf-upload-picker" class="hidden" style="margin-top:8px;"><label for="library-pdf-file" class="btn" style="cursor:pointer;">📁 Choose PDF from phone / Gallery</label><input id="library-pdf-file" type="file" accept="application/pdf,.pdf" style="display:none;" onchange="handleLibraryPdfSelection(event)"><p id="pdf-selected-file" style="font-size:11px;color:var(--muted);margin-top:7px;">PDF file optional — choose from device storage</p></div>
             <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:15px;">
                 <button class="btn-sm" style="background: var(--border); color: var(--text);" onclick="closeModal()">Cancel</button>
                 <button class="btn" style="width:auto;" onclick="saveModalData()">Save</button>
@@ -581,48 +617,50 @@
         </div>
     </div>
 
-    <!-- ADVANCED MOCK PDF READER -->
+    <!-- REAL PDF READER -->
     <div id="pdf-reader-modal" class="modal">
         <div class="modal-content">
             <div class="pdf-toolbar">
                 <div class="toolbar-row">
-                    <div style="display:flex; gap:10px; align-items:center;">
-                        <button class="btn-sm" style="background:#e2e8f0; color:#000; padding: 5px 10px; font-weight:bold;" onclick="changeFontSize(-2)">A-</button>
-                        <button class="btn-sm" style="background:#e2e8f0; color:#000; padding: 5px 10px; font-weight:bold;" onclick="changeFontSize(2)">A+</button>
+                    <strong id="pdf-title-display" style="max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">PDF Reader</strong>
+                    <div style="display:flex;gap:6px;align-items:center;">
+                        <button class="btn-sm" onclick="changePdfZoom(-0.15)">A−</button>
+                        <button class="btn-sm" onclick="changePdfZoom(0.15)">A+</button>
+                        <button class="btn-sm" style="background:var(--red);color:#fff;" onclick="closePdfReader()">Close</button>
                     </div>
-                    <button class="btn-sm" style="background:var(--red); color:#fff;" onclick="closePdfReader()">Close</button>
                 </div>
                 <div class="toolbar-row">
-                    <div class="color-picker">
-                        <div class="color-dot bg-yellow selected" onclick="setHighlightColor('bg-yellow', this)"></div>
-                        <div class="color-dot bg-green" onclick="setHighlightColor('bg-green', this)"></div>
-                        <div class="color-dot bg-blue" onclick="setHighlightColor('bg-blue', this)"></div>
-                        <div class="color-dot bg-pink" onclick="setHighlightColor('bg-pink', this)"></div>
+                    <div style="display:flex;gap:6px;align-items:center;">
+                        <button class="btn-sm" onclick="pdfPrevPage()" aria-label="Previous page">‹</button>
+                        <span id="pdf-page-indicator" style="font-size:12px;color:#334155;white-space:nowrap;">Page 0 / 0</span>
+                        <button class="btn-sm" onclick="pdfNextPage()" aria-label="Next page">›</button>
                     </div>
-                    <div style="display:flex; gap:5px;">
-                        <button class="btn-sm" style="background:#e2e8f0; color:#000;" onclick="applyHighlight()">Highlight</button>
-                        <button class="btn-sm" style="background:#e2e8f0; color:#000;" onclick="addPdfNote()">+ Note</button>
+                    <div class="color-picker" title="Highlight color">
+                        <button type="button" class="color-dot bg-yellow selected" aria-label="Yellow highlight" title="Yellow" onclick="setHighlightColor('bg-yellow', this)"></button>
+                        <button type="button" class="color-dot bg-green" aria-label="Green highlight" title="Green" onclick="setHighlightColor('bg-green', this)"></button>
+                        <button type="button" class="color-dot bg-blue" aria-label="Blue highlight" title="Blue" onclick="setHighlightColor('bg-blue', this)"></button>
+                        <button type="button" class="color-dot bg-pink" aria-label="Pink highlight" title="Pink" onclick="setHighlightColor('bg-pink', this)"></button>
                     </div>
+                    <button type="button" class="btn-sm" id="pdf-apply-highlight" style="background:#16a34a;color:#fff;white-space:nowrap;" onpointerdown="event.preventDefault()" onclick="applyPdfHighlight()">Apply</button>
+                    <button class="btn-sm" style="background:#e2e8f0;color:#000;" onclick="addPdfNote()">+ Note</button>
+                </div>
+                <div class="pdf-highlight-help">Text par long-press karke words select karein → color chunein → Apply dabayein. Har selection ka alag color ho sakta hai. Saved highlights PDF dobara kholne par bhi rahenge.</div>
+                <div class="toolbar-row" style="justify-content:flex-start;">
+                    <input id="pdf-search-input" type="search" placeholder="Find text in this PDF…" onkeydown="if(event.key==='Enter'){event.preventDefault();pdfSearchNext();}" style="flex:1;min-width:0;margin:0;padding:8px 10px;background:#fff;color:#111;border:1px solid #cbd5e1;">
+                    <button class="btn-sm" style="background:#475569;" onclick="pdfSearchPrev()">↑</button>
+                    <button class="btn-sm" style="background:#475569;" onclick="pdfSearchNext()">↓</button>
+                    <span id="pdf-search-status" style="font-size:11px;color:#334155;white-space:nowrap;">Find</span>
                 </div>
             </div>
-            
-            <div class="pdf-text-area" id="pdf-content-area">
-                <h2 style="text-align: center; margin-bottom: 20px;" id="pdf-title-display">Chapter Name</h2>
-                <p style="font-size: 12px; text-align: center; color: #666; margin-bottom: 15px;">(Select text & click Highlight. Click on existing highlight to delete)</p>
-                
-                <div id="pdf-page-text" style="font-size: 16px;">
-                    This is a simulated PDF Reader. Select any sentence or word using your finger, then click the "Highlight" button above. 
-                    <br><br>
-                    Important facts: The Revolt of 1857 was a major uprising in India. Mangal Pandey was a key figure. Bahadur Shah Zafar was the nominal leader.
-                    <br><br>
-                    You can save multiple colors (Yellow, Green, Blue, Pink). If you want to remove a highlight, simply click on the highlighted text, and it will be deleted.
-                </div>
-                
-                <div id="pdf-notes-display" style="margin-top: 20px; background: #fff3cd; padding: 10px; border-radius: 5px; font-size: 14px; border: 1px solid #ffeeba; display:none;"></div>
+            <div class="pdf-text-area" id="pdf-content-area" style="background:#64748b;padding:12px;">
+                <div id="pdf-loading" style="color:white;text-align:center;padding:30px;">PDF loading…</div>
+                <div id="pdf-pages-container"></div>
+                <div id="pdf-notes-display" style="margin:12px 0;background:#fff3cd;color:#111;padding:10px;border-radius:8px;font-size:13px;display:none;"></div>
             </div>
         </div>
     </div>
 
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script>
         // --- 1. GLOBAL DATA & CONFIRM SYSTEM ---
         let db = {
@@ -634,7 +672,11 @@
         let enteredPin = "";
         let currentPdfName = ""; 
         let selectedHighlightColor = 'bg-yellow';
+        let pendingPdfHighlightRange = null;
         let currentFontSize = 16;
+        let currentPdfRecord = null, currentPdfDocument = null, currentPdfPage = 1, currentPdfScale = 1.15, currentPdfObjectUrl = null;
+        let pdfRenderToken = 0, pdfSearchResults = [], pdfSearchIndex = -1, pdfScrollObserver = null;
+        let pendingPdfFile = null;
         let isAlarmPlaying = false;
 
         // Custom Confirm Modal Logic
@@ -665,6 +707,9 @@
 
         window.onload = () => {
             loadData();
+            // Ask the browser to protect this app's local data from automatic eviction.
+            // This is best-effort: the browser may deny the request or not support it.
+            requestStudyProPersistentStorage();
             loadProfilePic();
             checkStreakAndDate();
             populateTableSelect();
@@ -840,6 +885,23 @@
             db.settings.alarmTime = timeInput; saveData();
             document.getElementById('alarm-status').innerText = `Alarm set for ${timeInput}`;
         }
+        function resetAlarmTime() {
+            const input = document.getElementById('alarm-time');
+            if(input) input.value = '';
+            const status = document.getElementById('alarm-status');
+            if(status) status.innerText = db.settings.alarmTime
+                ? `Saved alarm abhi bhi ${db.settings.alarmTime} par active hai. Naya time select karein.`
+                : 'Time selection reset ho gaya.';
+        }
+        function deleteAlarm() {
+            stopAlarm();
+            db.settings.alarmTime = null;
+            saveData();
+            const input = document.getElementById('alarm-time');
+            if(input) input.value = '';
+            const status = document.getElementById('alarm-status');
+            if(status) status.innerText = 'Alarm deleted.';
+        }
         function stopAlarm() {
             let audio = document.getElementById('alarm-sound');
             if(audio) { audio.pause(); audio.currentTime = 0; }
@@ -995,14 +1057,143 @@
         }
 
         let studyInterval = null; let isStudying = false;
-        function toggleStudyTimer() {
-            let btn = document.getElementById('btn-study-timer'); if(!btn) return;
-            if(isStudying) { clearInterval(studyInterval); isStudying = false; btn.innerText = "Start"; btn.style.background = "var(--primary-grad)"; }
-            else {
-                isStudying = true; btn.innerText = "Pause"; btn.style.background = "var(--primary)";
-                studyInterval = setInterval(() => { db.stats.todayStudy++; if(db.stats.todayStudy % 10 === 0) saveData(); updateStudyTimeDisplay(); }, 1000);
+        let studyTimerMode = 'stopwatch';
+        let studyCountdownDuration = 25 * 60;
+        let studyCountdownRemaining = studyCountdownDuration;
+
+        function setStudyTimerMode(mode) {
+            if(isStudying) toggleStudyTimer();
+            studyTimerMode = mode;
+            const setter = document.getElementById('countdown-setter');
+            const swBtn = document.getElementById('btn-mode-stopwatch');
+            const cdBtn = document.getElementById('btn-mode-countdown');
+            if(setter) setter.style.display = mode === 'countdown' ? 'block' : 'none';
+            if(swBtn) { swBtn.style.background = mode === 'stopwatch' ? 'var(--primary-grad)' : '#64748b'; swBtn.style.color = 'white'; }
+            if(cdBtn) { cdBtn.style.background = mode === 'countdown' ? 'var(--primary-grad)' : '#64748b'; cdBtn.style.color = 'white'; }
+            const restartBtn = document.getElementById('btn-study-restart');
+            if(restartBtn) restartBtn.style.display = mode === 'countdown' ? 'inline-block' : 'none';
+            const status = document.getElementById('study-timer-status');
+            if(mode === 'countdown') {
+                studyCountdownRemaining = studyCountdownDuration;
+                updateCountdownDisplay();
+                if(status) status.innerText = 'Countdown ready';
+            } else {
+                updateStudyTimeDisplay();
+                if(status) status.innerText = 'Stopwatch ready';
+            }
+            updateStudyTimerButton();
+        }
+
+        function applyStudyCountdown() {
+            const h = Math.max(0, parseInt(document.getElementById('study-set-hours')?.value, 10) || 0);
+            const m = Math.max(0, parseInt(document.getElementById('study-set-minutes')?.value, 10) || 0);
+            const sec = Math.max(0, parseInt(document.getElementById('study-set-seconds')?.value, 10) || 0);
+            if(m > 59 || sec > 59 || h > 99) return alert('Hours 0-99 aur minutes/seconds 0-59 ke beech rakhein.');
+            const total = h * 3600 + m * 60 + sec;
+            if(total <= 0) return alert('Please 1 second ya usse zyada time set karein.');
+            if(isStudying) toggleStudyTimer();
+            studyCountdownDuration = total;
+            studyCountdownRemaining = total;
+            studyTimerMode = 'countdown';
+            setStudyTimerMode('countdown');
+            studyCountdownRemaining = total;
+            updateCountdownDisplay();
+            const status = document.getElementById('study-timer-status');
+            if(status) status.innerText = 'Timer set';
+        }
+
+        function updateStudyTimerButton() {
+            const btn = document.getElementById('btn-study-timer');
+            if(btn) {
+                btn.innerText = isStudying ? 'Pause' : 'Start';
+                btn.style.background = isStudying ? 'var(--primary)' : 'var(--primary-grad)';
             }
         }
+
+        function toggleStudyTimer() {
+            if(isStudying) {
+                clearInterval(studyInterval); studyInterval = null; isStudying = false;
+                saveData();
+                const status = document.getElementById('study-timer-status');
+                if(status) status.innerText = 'Paused';
+                updateStudyTimerButton();
+                return;
+            }
+            if(studyTimerMode === 'countdown' && studyCountdownRemaining <= 0) {
+                studyCountdownRemaining = studyCountdownDuration;
+                updateCountdownDisplay();
+            }
+            isStudying = true;
+            updateStudyTimerButton();
+            const status = document.getElementById('study-timer-status');
+            if(status) status.innerText = studyTimerMode === 'countdown' ? 'Countdown running' : 'Stopwatch running';
+            studyInterval = setInterval(() => {
+                if(studyTimerMode === 'countdown') {
+                    studyCountdownRemaining = Math.max(0, studyCountdownRemaining - 1);
+                    db.stats.todayStudy++;
+                    if(db.stats.todayStudy % 10 === 0) saveData();
+                    updateStudyTimeDisplay();
+                    updateCountdownDisplay();
+                    if(studyCountdownRemaining <= 0) {
+                        clearInterval(studyInterval); studyInterval = null; isStudying = false;
+                        updateStudyTimerButton();
+                        if(status) status.innerText = 'Time complete!';
+                        saveData();
+                        alert('Study timer complete!');
+                        return;
+                    }
+                } else {
+                    db.stats.todayStudy++;
+                    if(db.stats.todayStudy % 10 === 0) saveData();
+                    updateStudyTimeDisplay();
+                }
+            }, 1000);
+        }
+
+        // Reset countdown to its configured duration, or reset stopwatch to zero.
+        function resetStudyTimer() {
+            clearInterval(studyInterval); studyInterval = null; isStudying = false;
+            if(studyTimerMode === 'countdown') {
+                studyCountdownRemaining = studyCountdownDuration;
+                updateCountdownDisplay();
+                const status = document.getElementById('study-timer-status');
+                if(status) status.innerText = 'Timer reset';
+            } else {
+                db.stats.todayStudy = 0;
+                updateStudyTimeDisplay();
+                const status = document.getElementById('study-timer-status');
+                if(status) status.innerText = 'Stopwatch reset';
+            }
+            saveData();
+            updateStudyTimerButton();
+        }
+
+        // Restart always begins the current mode from its original starting value.
+        function restartStudyTimer() {
+            clearInterval(studyInterval); studyInterval = null; isStudying = false;
+            if(studyTimerMode === 'countdown') {
+                studyCountdownRemaining = studyCountdownDuration;
+                updateCountdownDisplay();
+            } else {
+                db.stats.todayStudy = 0;
+                updateStudyTimeDisplay();
+            }
+            saveData();
+            updateStudyTimerButton();
+            toggleStudyTimer();
+        }
+
+        // Initial stopwatch view has no duplicate Restart control.
+        const initialRestartButton = document.getElementById('btn-study-restart');
+        if(initialRestartButton) initialRestartButton.style.display = 'none';
+
+        function updateCountdownDisplay() {
+            const total = Math.max(0, studyCountdownRemaining);
+            const h = Math.floor(total / 3600), m = Math.floor((total % 3600) / 60), sec = total % 60;
+            const el = document.getElementById('current-timer');
+            if(el) el.innerText = `${h.toString().padStart(2,'0')}:${m.toString().padStart(2,'0')}:${sec.toString().padStart(2,'0')}`;
+        }
+
         function updateStudyTimeDisplay() {
             let h = Math.floor(db.stats.todayStudy / 3600); let m = Math.floor((db.stats.todayStudy % 3600) / 60); let s = db.stats.todayStudy % 60;
             let cTimer = document.getElementById('current-timer'); let tTime = document.getElementById('total-study-time');
@@ -1038,38 +1229,224 @@
             });
         }
 
-        // --- 8. PDF READER ---
-        function openPdfReader(pdfName) {
-            currentPdfName = pdfName; let titleDis = document.getElementById('pdf-title-display'); let modal = document.getElementById('pdf-reader-modal'); let textArea = document.getElementById('pdf-page-text'); if(!titleDis || !modal || !textArea) return;
-            titleDis.innerText = pdfName; modal.classList.add('active');
-            if(db.pdfStates && db.pdfStates[pdfName]) { textArea.innerHTML = db.pdfStates[pdfName].html; textArea.style.fontSize = db.pdfStates[pdfName].fontSize + 'px'; currentFontSize = db.pdfStates[pdfName].fontSize; }
-            else { textArea.innerHTML = `This is a simulated PDF Reader. Select text & highlight.<br><br>Important facts: The Revolt of 1857 was a major uprising in India.`; textArea.style.fontSize = '16px'; currentFontSize = 16; }
-            renderPdfNotes(pdfName); attachHighlightDeleteEvents();
-        }
-        function closePdfReader() { let m = document.getElementById('pdf-reader-modal'); if(m) m.classList.remove('active'); }
-        function changeFontSize(change) { currentFontSize += change; if(currentFontSize < 10) currentFontSize = 10; if(currentFontSize > 30) currentFontSize = 30; let textArea = document.getElementById('pdf-page-text'); if(textArea) textArea.style.fontSize = currentFontSize + 'px'; savePdfState(); }
-        function setHighlightColor(colorClass, element) { selectedHighlightColor = colorClass; document.querySelectorAll('.color-dot').forEach(dot => dot.classList.remove('selected')); if(element) element.classList.add('selected'); }
-        function applyHighlight() {
-            let selection = window.getSelection(); if (selection.rangeCount === 0 || selection.toString().trim() === '') return alert("Pehle text select karein!");
-            let range = selection.getRangeAt(0); let span = document.createElement('span'); span.className = 'highlight-span ' + selectedHighlightColor;
-            try { range.surroundContents(span); } catch (e) { alert("Invalid selection."); return; }
-            selection.removeAllRanges(); savePdfState(); attachHighlightDeleteEvents();
-        }
-        function attachHighlightDeleteEvents() {
-            let textArea = document.getElementById('pdf-page-text'); if(!textArea) return;
-            textArea.onclick = function(e) {
-                if (e.target.classList.contains('highlight-span')) {
-                    if(confirm("Delete highlight?")) { let parent = e.target.parentNode; while (e.target.firstChild) parent.insertBefore(e.target.firstChild, e.target); parent.removeChild(e.target); savePdfState(); }
+        // --- 8. REAL PDF READER (PDF.js) ---
+        if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+        async function requestStudyProPersistentStorage(){
+            try {
+                if (!navigator.storage || !navigator.storage.persist) {
+                    console.info('Study Pro: persistent storage request is not supported in this browser.');
+                    return false;
                 }
+                let alreadyPersistent = await navigator.storage.persisted();
+                if (!alreadyPersistent) alreadyPersistent = await navigator.storage.persist();
+                console.info(alreadyPersistent
+                    ? 'Study Pro storage is persistent; browser automatic cleanup is restricted.'
+                    : 'Study Pro storage persistence was not granted by the browser.');
+                return alreadyPersistent;
+            } catch (err) {
+                console.warn('Could not request persistent storage:', err);
+                return false;
+            }
+        }
+        function openPdfDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open('StudyProPDFs',1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('files'))req.result.createObjectStore('files');};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
+        async function storePdfBlob(key,blob){
+            // Re-request persistence before storing a new PDF; existing permission is retained by the origin.
+            await requestStudyProPersistentStorage();
+            const dbx=await openPdfDB();
+            return new Promise((resolve,reject)=>{
+                let tx;
+                try { tx=dbx.transaction('files','readwrite',{durability:'strict'}); }
+                catch(e) { tx=dbx.transaction('files','readwrite'); }
+                tx.objectStore('files').put(blob,key);
+                tx.oncomplete=()=>{dbx.close();resolve();};
+                tx.onerror=()=>{dbx.close();reject(tx.error);};
+                tx.onabort=()=>{dbx.close();reject(tx.error || new Error('PDF save was interrupted'));};
+            });
+        }
+        async function readPdfBlob(key){const dbx=await openPdfDB();return new Promise((resolve,reject)=>{const tx=dbx.transaction('files','readonly');const req=tx.objectStore('files').get(key);req.onsuccess=()=>{dbx.close();resolve(req.result);};req.onerror=()=>{dbx.close();reject(req.error);};});}
+        function findPdfRecord(pdfIdOrName) {
+            for (const sub of db.subjects) for (const chap of (sub.chapters || [])) for (const pdf of (chap.pdfs || [])) {
+                if (pdf.id === pdfIdOrName || pdf.name === pdfIdOrName) return pdf;
+            }
+            return null;
+        }
+        async function openPdfReader(pdfIdOrName) {
+            const record=findPdfRecord(pdfIdOrName);
+            if(!record || !record.fileKey){alert('Is PDF ke saath actual file attach nahi hai. Library me Edit karke ya +PDF se phone storage se PDF upload karein.');return;}
+            currentPdfRecord=record;currentPdfName=record.name;currentPdfScale=1.15;currentPdfPage=1;pendingPdfHighlightRange=null;
+            document.getElementById('pdf-title-display').innerText=record.name;
+            document.getElementById('pdf-reader-modal').classList.add('active');
+            document.getElementById('pdf-pages-container').innerHTML='';document.getElementById('pdf-loading').style.display='block';document.getElementById('pdf-loading').innerText='PDF loading…';
+            const searchInput=document.getElementById('pdf-search-input');if(searchInput)searchInput.value='';
+            pdfSearchResults=[];pdfSearchIndex=-1;updatePdfSearchStatus();
+            renderPdfNotes(currentPdfName);
+            try{
+                const blob=await readPdfBlob(record.fileKey);if(!blob)throw new Error('Stored PDF file nahi mili');
+                const bytes=new Uint8Array(await blob.arrayBuffer());
+                const pdf=await pdfjsLib.getDocument({data:bytes}).promise;
+                currentPdfDocument=pdf;document.getElementById('pdf-loading').style.display='none';
+                await renderPdfPage(1);
+            }catch(err){document.getElementById('pdf-loading').style.display='block';document.getElementById('pdf-loading').innerText='PDF open nahi ho paya: '+err.message;}
+        }
+        async function renderPdfPage(pageNumber) {
+            if (!currentPdfDocument) return;
+            const token=++pdfRenderToken;
+            const area=document.getElementById('pdf-content-area');
+            const container=document.getElementById('pdf-pages-container');
+            const loading=document.getElementById('pdf-loading');
+            const oldPage=currentPdfPage;
+            container.replaceChildren();pdfSearchResults=[];pdfSearchIndex=-1;updatePdfSearchStatus();
+            if(pdfScrollObserver){pdfScrollObserver.disconnect();pdfScrollObserver=null;}
+            const dpr=Math.min(Math.max(window.devicePixelRatio||1,2),3);
+            for(let n=1;n<=currentPdfDocument.numPages;n++){
+                if(token!==pdfRenderToken)return;
+                const page=await currentPdfDocument.getPage(n);
+                const baseViewport=page.getViewport({scale:1});
+                const availableWidth=Math.max(260,area.clientWidth-24);
+                const fitScale=Math.min(1.15,availableWidth/baseViewport.width);
+                const viewport=page.getViewport({scale:fitScale*(currentPdfScale/1.15)});
+                const wrap=document.createElement('div');wrap.className='pdf-page';wrap.id='pdf-page-'+n;wrap.dataset.page=String(n);wrap.style.width=viewport.width+'px';wrap.style.height=viewport.height+'px';
+                const canvas=document.createElement('canvas');const ctx=canvas.getContext('2d');
+                canvas.width=Math.floor(viewport.width*dpr);canvas.height=Math.floor(viewport.height*dpr);canvas.style.width=viewport.width+'px';canvas.style.height=viewport.height+'px';wrap.appendChild(canvas);
+                const textLayer=document.createElement('div');textLayer.className='pdf-text-layer';textLayer.style.width=viewport.width+'px';textLayer.style.height=viewport.height+'px';wrap.appendChild(textLayer);
+                container.appendChild(wrap);
+                await page.render({canvasContext:ctx,viewport,transform:dpr!==1?[dpr,0,0,dpr,0,0]:null}).promise;
+                const text=await page.getTextContent();
+                text.items.forEach(item=>{
+                    if(!item.str)return;
+                    const tx=pdfjsLib.Util.transform(viewport.transform,item.transform);
+                    const span=document.createElement('span');span.textContent=item.str;span.dataset.text=item.str;
+                    const fontHeight=Math.hypot(tx[2],tx[3]);
+                    span.style.left=tx[4]+'px';span.style.top=(tx[5]-fontHeight)+'px';span.style.fontSize=fontHeight+'px';span.style.fontFamily='sans-serif';
+                    textLayer.appendChild(span);
+                });
+                restorePageHighlights(n);
+                textLayer.addEventListener('mouseup',()=>capturePdfSelectionRange(n));
+                textLayer.addEventListener('touchend',()=>setTimeout(()=>capturePdfSelectionRange(n),450));
+            }
+            if(token!==pdfRenderToken)return;
+            loading.style.display='none';
+            const onScroll=()=>{
+                const pages=[...container.querySelectorAll('.pdf-page')];
+                if(!pages.length)return;
+                const areaRect=area.getBoundingClientRect();let best=pages[0],bestDistance=Infinity;
+                pages.forEach(el=>{const r=el.getBoundingClientRect();const d=Math.abs((r.top+r.bottom)/2-(areaRect.top+areaRect.bottom)/2);if(d<bestDistance){bestDistance=d;best=el;}});
+                currentPdfPage=Number(best.dataset.page)||1;updatePdfPageIndicator();
             };
+            area.removeEventListener('scroll',area._pdfScrollHandler||(()=>{}));area._pdfScrollHandler=onScroll;area.addEventListener('scroll',onScroll,{passive:true});
+            currentPdfPage=Math.min(Math.max(1,pageNumber||oldPage||1),currentPdfDocument.numPages);
+            scrollToPdfPage(currentPdfPage,false);updatePdfPageIndicator();
+            const searchInput=document.getElementById('pdf-search-input');if(searchInput&&searchInput.value.trim())runPdfSearch(searchInput.value.trim());
         }
-        function savePdfState() { if(!db.pdfStates) db.pdfStates = {}; let textArea = document.getElementById('pdf-page-text'); if(!textArea) return; db.pdfStates[currentPdfName] = { html: textArea.innerHTML, fontSize: currentFontSize }; saveData(); }
-        function addPdfNote() { let note = prompt("Note likhein:"); if(note) { db.pdfNotes.push({ pdf: currentPdfName, text: note }); saveData(); renderPdfNotes(currentPdfName); } }
-        function renderPdfNotes(pdfName) {
-            let c = document.getElementById('pdf-notes-display'); if(!c) return; c.innerHTML = '';
-            let notes = db.pdfNotes.filter(n => n.pdf === pdfName);
-            if(notes.length > 0) { c.style.display = 'block'; c.innerHTML = `<strong>Attached Notes:</strong><br>`; notes.forEach(n => c.innerHTML += `📌 ${n.text}<br>`); } else { c.style.display = 'none'; }
+        function updatePdfPageIndicator(){const el=document.getElementById('pdf-page-indicator');if(el&&currentPdfDocument)el.innerText=`Page ${currentPdfPage} / ${currentPdfDocument.numPages}`;}
+        function scrollToPdfPage(pageNo,smooth=true){const el=document.getElementById('pdf-page-'+pageNo);if(el)el.scrollIntoView({behavior:smooth?'smooth':'auto',block:'start'});}
+        function pdfPrevPage(){if(currentPdfDocument&&currentPdfPage>1){currentPdfPage--;scrollToPdfPage(currentPdfPage);updatePdfPageIndicator();}}
+        function pdfNextPage(){if(currentPdfDocument&&currentPdfPage<currentPdfDocument.numPages){currentPdfPage++;scrollToPdfPage(currentPdfPage);updatePdfPageIndicator();}}
+        async function changePdfZoom(delta){if(!currentPdfDocument)return;const page=currentPdfPage;currentPdfScale=Math.max(.65,Math.min(2.5,currentPdfScale+delta));await renderPdfPage(page);}
+        function closePdfReader(){document.getElementById('pdf-reader-modal').classList.remove('active');pdfRenderToken++;if(currentPdfObjectUrl){URL.revokeObjectURL(currentPdfObjectUrl);currentPdfObjectUrl=null;}}
+        function setHighlightColor(colorClass,element){
+            selectedHighlightColor=colorClass;
+            document.querySelectorAll('.color-dot').forEach(d=>d.classList.remove('selected'));
+            if(element)element.classList.add('selected');
         }
+        function capturePdfSelectionRange(pageNo=currentPdfPage){
+            const sel=window.getSelection();
+            if(!sel||!sel.rangeCount||!sel.toString().trim())return false;
+            const pageEl=document.getElementById('pdf-page-'+pageNo);
+            const range=sel.getRangeAt(0);
+            if(!pageEl||!pageEl.contains(range.commonAncestorContainer))return false;
+            pendingPdfHighlightRange={pageNo,range:range.cloneRange(),text:sel.toString().trim()};
+            const btn=document.getElementById('pdf-apply-highlight');
+            if(btn){btn.textContent='Apply ✓';btn.style.background='#15803d';}
+            return true;
+        }
+        function applyPdfHighlight(){
+            const sel=window.getSelection();
+            let pageNo=currentPdfPage;
+            if(pendingPdfHighlightRange){
+                pageNo=pendingPdfHighlightRange.pageNo;
+                try{
+                    sel.removeAllRanges();
+                    sel.addRange(pendingPdfHighlightRange.range);
+                }catch(e){}
+            }else{
+                capturePdfSelectionRange(currentPdfPage);
+                if(pendingPdfHighlightRange){
+                    pageNo=pendingPdfHighlightRange.pageNo;
+                    try{sel.removeAllRanges();sel.addRange(pendingPdfHighlightRange.range);}catch(e){}
+                }
+            }
+            const ok=savePdfSelectionHighlight(pageNo);
+            if(!ok)alert('Pehle PDF ke text par long-press karke words select karein, phir Apply dabayein.');
+            return ok;
+        }
+        function savePdfSelectionHighlight(pageNo=currentPdfPage){
+            const sel=window.getSelection();
+            if(!sel||!sel.rangeCount||!sel.toString().trim()||!currentPdfRecord)return false;
+            const pageEl=document.getElementById('pdf-page-'+pageNo);
+            if(!pageEl||!pageEl.contains(sel.anchorNode)||!pageEl.contains(sel.focusNode))return false;
+            const range=sel.getRangeAt(0),pageRect=pageEl.getBoundingClientRect();
+            const rects=[...range.getClientRects()].map(r=>({
+                x:Math.max(0,(r.left-pageRect.left)/pageRect.width),
+                y:Math.max(0,(r.top-pageRect.top)/pageRect.height),
+                w:Math.min(1,(r.right-pageRect.left)/pageRect.width)-Math.max(0,(r.left-pageRect.left)/pageRect.width),
+                h:Math.min(1,(r.bottom-pageRect.top)/pageRect.height)-Math.max(0,(r.top-pageRect.top)/pageRect.height)
+            })).filter(r=>r.w>0.001&&r.h>0.001);
+            if(!rects.length)return false;
+            if(!currentPdfRecord.highlights)currentPdfRecord.highlights={};
+            const key=String(pageNo);currentPdfRecord.highlights[key]=currentPdfRecord.highlights[key]||[];
+            const selectedText=sel.toString().trim();
+            const signature=selectedText+'|'+rects.map(r=>[r.x.toFixed(4),r.y.toFixed(4),r.w.toFixed(4),r.h.toFixed(4)].join(',')).join(';');
+            const last=currentPdfRecord._lastHighlightSignature;
+            if(last!==signature){
+                currentPdfRecord.highlights[key].push({rects,color:selectedHighlightColor,text:selectedText,unit:'ratio'});
+                currentPdfRecord._lastHighlightSignature=signature;
+                saveData();restorePageHighlights(pageNo);
+            }
+            sel.removeAllRanges();
+            pendingPdfHighlightRange=null;
+            const applyBtn=document.getElementById('pdf-apply-highlight');
+            if(applyBtn){applyBtn.textContent='Apply';applyBtn.style.background='#16a34a';}
+            setTimeout(()=>{if(currentPdfRecord)currentPdfRecord._lastHighlightSignature=null;},500);
+            return true;
+        }
+        function restorePageHighlights(pageNo){
+            const pageEl=document.getElementById('pdf-page-'+pageNo);if(!pageEl||!currentPdfRecord)return;
+            pageEl.querySelectorAll('.pdf-saved-highlight').forEach(e=>e.remove());
+            ((currentPdfRecord.highlights||{})[String(pageNo)]||[]).forEach(h=>{
+                (h.rects||[]).forEach(r=>{
+                    const ratio=h.unit==='ratio';const mark=document.createElement('div');
+                    mark.className='pdf-saved-highlight '+(h.color||'bg-yellow');
+                    const x=ratio?r.x*pageEl.clientWidth:r.x,y=ratio?r.y*pageEl.clientHeight:r.y;
+                    const w=ratio?r.w*pageEl.clientWidth:r.w,hh=ratio?r.h*pageEl.clientHeight:r.h;
+                    mark.style.cssText=`position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${hh}px;opacity:.52;pointer-events:none;z-index:3;border-radius:2px;mix-blend-mode:multiply;`;
+                    mark.title='Saved highlight';pageEl.appendChild(mark);
+                });
+            });
+        }
+        function runPdfSearch(query){
+            const q=(query||'').trim().toLocaleLowerCase();pdfSearchResults=[];pdfSearchIndex=-1;
+            document.querySelectorAll('#pdf-pages-container .pdf-search-hit').forEach(el=>el.classList.remove('pdf-search-hit','pdf-search-current'));
+            if(!q||!currentPdfDocument){updatePdfSearchStatus();return;}
+            document.querySelectorAll('#pdf-pages-container .pdf-page').forEach(page=>{
+                const spans=[...page.querySelectorAll('.pdf-text-layer span')];const full=spans.map(x=>x.textContent).join(' ').toLocaleLowerCase();
+                if(full.includes(q)){
+                    const terms=q.split(/\s+/).filter(Boolean);const matched=spans.filter(x=>terms.some(term=>x.textContent.toLocaleLowerCase().includes(term)));
+                    matched.forEach(x=>x.classList.add('pdf-search-hit'));
+                    pdfSearchResults.push({page:Number(page.dataset.page),elements:matched});
+                }
+            });
+            if(pdfSearchResults.length){pdfSearchIndex=0;goToPdfSearchResult();}
+            updatePdfSearchStatus();
+        }
+        function goToPdfSearchResult(){if(!pdfSearchResults.length)return;const result=pdfSearchResults[pdfSearchIndex];currentPdfPage=result.page;scrollToPdfPage(result.page);document.querySelectorAll('.pdf-search-current').forEach(x=>x.classList.remove('pdf-search-current'));if(result.elements[0])result.elements[0].classList.add('pdf-search-current');updatePdfPageIndicator();updatePdfSearchStatus();}
+        function pdfSearchNext(){const input=document.getElementById('pdf-search-input');if(!input)return;const q=input.value.trim();if(!q)return;if(!pdfSearchResults.length)runPdfSearch(q);else{pdfSearchIndex=(pdfSearchIndex+1)%pdfSearchResults.length;goToPdfSearchResult();}}
+        function pdfSearchPrev(){const input=document.getElementById('pdf-search-input');if(!input)return;const q=input.value.trim();if(!q)return;if(!pdfSearchResults.length)runPdfSearch(q);else{pdfSearchIndex=(pdfSearchIndex-1+pdfSearchResults.length)%pdfSearchResults.length;goToPdfSearchResult();}}
+        function updatePdfSearchStatus(){const el=document.getElementById('pdf-search-status');if(el)el.innerText=pdfSearchResults.length?`${pdfSearchIndex+1}/${pdfSearchResults.length} pages`:(document.getElementById('pdf-search-input')?.value.trim()?'No match':'Find');}
+
+        function addPdfNote(){let note=prompt('Note likhein:');if(note){db.pdfNotes.push({pdf:currentPdfName,text:note});saveData();renderPdfNotes(currentPdfName);}}
+        function renderPdfNotes(pdfName){const c=document.getElementById('pdf-notes-display');if(!c)return;c.innerHTML='';const notes=(db.pdfNotes||[]).filter(n=>n.pdf===pdfName);if(notes.length){c.style.display='block';c.innerHTML='<strong>Attached Notes:</strong>';notes.forEach(n=>{const d=document.createElement('div');d.className='pdf-note';d.textContent='📌 '+n.text;c.appendChild(d);});}else c.style.display='none';}
 
         // --- 9. LIBRARY & FLASHCARDS ---
         let modalAction = null; let parentIds = {};
@@ -1080,17 +1457,19 @@
                 m.classList.add('active'); input.value = oldVal;
                 if(action === 'subject') title.innerText = oldVal ? "Edit Subject" : "Add Subject";
                 if(action === 'chapter') title.innerText = oldVal ? "Edit Chapter" : "Add Chapter";
-                if(action === 'pdf') title.innerText = oldVal ? "Edit PDF" : "Add PDF Name";
+                if(action === 'pdf') { title.innerText = oldVal ? 'Edit PDF' : 'Add PDF / Upload from Gallery'; document.getElementById('pdf-upload-picker').classList.remove('hidden'); pendingPdfFile=null; document.getElementById('library-pdf-file').value=''; document.getElementById('pdf-selected-file').innerText='PDF file optional — choose from device storage'; } else { document.getElementById('pdf-upload-picker').classList.add('hidden'); }
             }
         }
-        function closeModal() { let m = document.getElementById('modal'); if(m) m.classList.remove('active'); }
+        function closeModal() { let m = document.getElementById('modal'); if(m) m.classList.remove('active'); pendingPdfFile=null; }
+        function handleLibraryPdfSelection(event){const file=event.target.files&&event.target.files[0];if(!file)return;if(file.type!=='application/pdf'&&!file.name.toLowerCase().endsWith('.pdf')){alert('Please select a PDF file.');event.target.value='';return;}pendingPdfFile=file;const input=document.getElementById('modal-input');if(input&&!input.value.trim())input.value=file.name.replace(/\.pdf$/i,'');document.getElementById('pdf-selected-file').innerText='Selected: '+file.name;}
         function saveModalData() {
             let input = document.getElementById('modal-input'); if(!input) return; let val = input.value.trim(); if(!val) return alert("Name likhein!");
             if(modalAction === 'subject') { if(parentIds.subId) { let sub = db.subjects.find(s => s.id === parentIds.subId); if(sub) sub.name = val; } else { db.subjects.push({ id: Date.now().toString(), name: val, chapters: [] }); } }
             else if(modalAction === 'chapter') { let sub = db.subjects.find(s => s.id === parentIds.subId); if(sub) { if(parentIds.chapId) { let chap = sub.chapters.find(c => c.id === parentIds.chapId); if(chap) chap.name = val; } else { sub.chapters.push({ id: Date.now().toString(), name: val, pdfs: [] }); } } }
-            else if(modalAction === 'pdf') { let sub = db.subjects.find(s => s.id === parentIds.subId); if(sub) { let chap = sub.chapters.find(c => c.id === parentIds.chapId); if(chap) { if(parentIds.pdfId) { let pdf = chap.pdfs.find(p => p.id === parentIds.pdfId); if(pdf) pdf.name = val; } else { chap.pdfs.push({ id: Date.now().toString(), name: val }); } } } }
+            else if(modalAction === 'pdf') { let sub = db.subjects.find(s => s.id === parentIds.subId); if(sub) { let chap = sub.chapters.find(c => c.id === parentIds.chapId); if(chap) { let existing=parentIds.pdfId?chap.pdfs.find(p=>p.id===parentIds.pdfId):null; if(existing){existing.name=val;if(pendingPdfFile)attachPdfFile(existing,pendingPdfFile);} else {let rec={id:Date.now().toString(),name:val};chap.pdfs.push(rec);if(pendingPdfFile)attachPdfFile(rec,pendingPdfFile);} } } }
             closeModal(); saveData();
         }
+        async function attachPdfFile(record,file){try{const key='pdf_'+record.id;await storePdfBlob(key,file);record.fileKey=key;record.fileSize=file.size;saveData();}catch(err){alert('PDF save nahi ho payi. Device storage space/permission check karein.');}}
         function toggleChapterStatus(subId, chapId) { let index = db.completedChapters.indexOf(chapId); if(index > -1) db.completedChapters.splice(index, 1); else db.completedChapters.push(chapId); saveData(); }
         function deleteSubject(subId) { showConfirm("Delete Subject?", "Warning: Is subject ko delete karne se iske saare chapters aur PDFs bhi delete ho jayenge. Kya aap sure hain?", () => { db.subjects = db.subjects.filter(s => s.id !== subId); saveData(); }); }
         function deleteChapter(subId, chapId) { showConfirm("Delete Chapter?", "Warning: Is chapter ke saare PDFs bhi delete ho jayenge. Kya aap sure hain?", () => { let sub = db.subjects.find(s => s.id === subId); if(sub) sub.chapters = sub.chapters.filter(c => c.id !== chapId); db.completedChapters = db.completedChapters.filter(id => id !== chapId); saveData(); }); }
@@ -1107,7 +1486,7 @@
                     totalChaps++; let isChecked = db.completedChapters.includes(chap.id); if(isChecked) completed++;
                     html += `<div style="margin-left: 10px; margin-bottom: 10px;"><div style="display:flex; justify-content:space-between; align-items:center; font-size:14px; color:var(--text); margin-bottom:5px;"><div style="display:flex; align-items:center; gap:8px;"><input type="checkbox" class="checkbox-custom" ${isChecked ? 'checked' : ''} onchange="toggleChapterStatus('${sub.id}', '${chap.id}')"><span style="${isChecked ? 'text-decoration: line-through; color:var(--muted)' : ''}">📁 ${chap.name}</span></div><div><button class="btn-sm" style="background: var(--yellow); color: black;" onclick="openModal('chapter', '${sub.id}', '${chap.id}', null, '${chap.name}')">Edit</button><button class="btn-sm" onclick="openModal('pdf', '${sub.id}', '${chap.id}')">+PDF</button><button class="btn-sm" style="background: var(--red);" onclick="deleteChapter('${sub.id}', '${chap.id}')">Del</button></div></div>`;
                     chap.pdfs.forEach(pdf => {
-                        html += `<div style="display:flex; justify-content:space-between; background:var(--input-bg); padding:10px; border-radius:8px; margin-left:25px; margin-top:5px; font-size:12px; align-items:center;"><span>📄 ${pdf.name}</span><div><button class="btn-sm" onclick="openPdfReader('${pdf.name}')">Open</button><button class="btn-sm" style="background: var(--yellow); color: black;" onclick="openModal('pdf', '${sub.id}', '${chap.id}', '${pdf.id}', '${pdf.name}')">Edit</button><button class="btn-sm" style="background: var(--red);" onclick="deletePdf('${sub.id}', '${chap.id}', '${pdf.id}')">X</button></div></div>`;
+                        html += `<div style="display:flex; justify-content:space-between; background:var(--input-bg); padding:10px; border-radius:8px; margin-left:25px; margin-top:5px; font-size:12px; align-items:center;"><span>📄 ${pdf.name}</span><div><button class="btn-sm" onclick="openPdfReader('${pdf.id}')">Open</button><button class="btn-sm" style="background: var(--yellow); color: black;" onclick="openModal('pdf', '${sub.id}', '${chap.id}', '${pdf.id}', '${pdf.name}')">Edit</button><button class="btn-sm" style="background: var(--red);" onclick="deletePdf('${sub.id}', '${chap.id}', '${pdf.id}')">X</button></div></div>`;
                     });
                     html += `</div>`;
                 });
